@@ -1,0 +1,42 @@
+{
+  "name": "astercast-command-center",
+  "version": "0.1.16",
+  "private": true,
+  "author": "DS Creative",
+  "description": "AsterCast: central de comandos pessoal e extensível para Windows.",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "postinstall": "node node_modules/electron/install.js",
+    "dev": "concurrently -k \"vite\" \"tsc -p electron/tsconfig.json --watch\" \"wait-on tcp:5173 && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .\"",
+    "build": "tsc -p electron/tsconfig.json && tsc -b && vite build",
+    "start": "electron .",
+    "typecheck": "tsc -b && tsc -p electron/tsconfig.json --noEmit",
+    "dist:win": "npm run build && electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "@fontsource/oxanium": "^5.3.0",
+    "@fontsource/rajdhani": "^5.3.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "border-beam": "^1.4.1",
+    "clsx": "^2.1.1",
+    "concurrently": "^9.1.0",
+    "cross-env": "^7.0.3",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "lucide-react": "^0.468.0",
+    "metal-fx": "^2.0.11",
+    "motion": "^15.0.2",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^3.7.3",
+    "thinking-orbs": "^0.3.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "wait-on": "^8.0.1"
+  },
+  "productName": "AsterCast"
+}

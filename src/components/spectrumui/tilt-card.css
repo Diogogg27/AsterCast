@@ -1,0 +1,49 @@
+@media (prefers-reduced-motion: no-preference) {
+  .palette[data-depth=tilt]:not([data-motion=off]) .tilt-card {
+    position: relative;
+    transform-style: preserve-3d;
+    transform: perspective(900px) rotateX(0) rotateY(0);
+    transition: transform 380ms cubic-bezier(.18,.72,.28,1), box-shadow 230ms ease,
+      background-color 220ms ease, border-color 220ms ease;
+  }
+  .palette[data-depth=tilt] .tilt-card .command { transform-style: preserve-3d; }
+  .palette[data-depth=tilt]:not([data-motion=off]) .tilt-card[data-tracking] {
+    transform: perspective(900px) rotateX(calc(var(--pitch) * var(--tilt-strength)))
+      rotateY(calc(var(--yaw) * var(--tilt-strength)));
+    transition-duration: 145ms, 230ms, 220ms, 220ms;
+    z-index: 1;
+  }
+  .palette[data-depth=tilt]:not([data-motion=off]) .tilt-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(ellipse 32% 40% at center,
+      color-mix(in srgb, var(--card-light) 46%, white), transparent 100%) no-repeat;
+    background-size: 200% 200%;
+    background-position: var(--shine-x,50%) var(--shine-y,50%);
+    opacity: 0;
+    transition: opacity 210ms ease, background-position 150ms ease-out;
+  }
+  .palette[data-depth=tilt]:not([data-motion=off]) .tilt-card[data-tracking]::after {
+    opacity: var(--tilt-glare);
+  }
+  .palette[data-depth=tilt]:not([data-motion=off]) .tilt-card
+    :is(.tilt-layer, .command > svg, .command > img, .bookmark, .degrees, .recent-icon) {
+    translate: 0 0 0;
+    transition: translate 300ms cubic-bezier(.18,.72,.28,1), color 180ms, transform 180ms;
+  }
+  .palette[data-depth=tilt]:not([data-motion=off]) .tilt-card[data-tracking]
+    :is(.tilt-layer, .command > svg, .command > img, .bookmark, .degrees, .recent-icon) {
+    translate: 0 0 calc(var(--depth, 34px) * var(--tilt-strength));
+  }
+  /* Weather icons already animate translate and rotate independently. */
+  .palette[data-depth=tilt]:not([data-motion=off]) .day-icon {
+    transition: transform 300ms cubic-bezier(.18,.72,.28,1);
+  }
+  .palette[data-depth=tilt]:not([data-motion=off]) .tilt-card[data-tracking] .day-icon {
+    transform: translateZ(calc(34px * var(--tilt-strength)));
+  }
+  .tilt-card .bookmark { --depth: 10px; }
+}

@@ -1,0 +1,80 @@
+.expandable-bar {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  padding: 2px;
+  -webkit-app-region: no-drag;
+}
+.expandable-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--app-surface) 55%, transparent);
+  opacity: 0;
+  transform: scale(.92, .76);
+}
+.expandable-bar[data-expanded=true]::before { opacity: 1; transform: none; }
+.palette .expandable-bar button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  gap: 6px;
+  padding: 0;
+  min-width: 0;
+  height: 34px;
+  color: var(--secondary);
+  font: inherit;
+  font-size: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  outline-offset: -1px;
+}
+.palette .expandable-bar button[aria-pressed=true] .action-icon { color: var(--app-accent); }
+.palette .expandable-bar button:is(:hover,:focus-visible) { color: var(--app-text); }
+.palette .expandable-bar button[aria-disabled=true] { cursor: default; }
+.palette .expandable-bar button:focus-visible { outline: 1px solid var(--app-text); }
+.action-icon { position: relative; display: grid; place-items: center; flex: none; }
+.action-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.action-label kbd { padding: 1px 4px; margin-left: 5px; font-size: 10px; }
+.action-badge {
+  position: absolute;
+  top: -5px;
+  right: -10px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  border-radius: 5px;
+  font-size: 10px;
+  padding: 0 3px;
+}
+.action-highlight {
+  position: absolute;
+  inset: 1px;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: -1;
+  background: color-mix(in srgb, var(--accent-base) 22%, var(--line));
+}
+.search-row .expandable-bar { width: 184px; }
+.palette .expandable-bar[data-stacked=true] button {
+  flex-direction: column;
+  height: 46px;
+  gap: 3px;
+  font-size: 11px;
+}
+.link-preview .expandable-bar { width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .palette:not([data-motion="off"]) .expandable-bar::before {
+    transition: opacity 160ms ease, transform 260ms cubic-bezier(.22,.68,.28,1);
+  }
+}

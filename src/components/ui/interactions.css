@@ -1,0 +1,76 @@
+.pin-toggle { position: relative; }
+.pin-head, .task-check span { display: grid; place-items: center; }
+.pin-ring { position: absolute; bottom: 4px; width: 8px; height: 8px; border: 1px solid; border-radius: 50%; }
+.task-check { -webkit-app-region: no-drag; }
+.task-check span { position: relative; color: var(--secondary); }
+.preferences .task-check input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; }
+.task-check input:checked + svg { color: var(--app-accent); }
+.task-check input:focus-visible + svg { outline: 1px solid var(--app-accent); outline-offset: 2px; }
+.saved-row, .delete-pill, .delete-pill span, .sync { display: flex; align-items: center; gap: 8px; }
+.saved-row .clipboard-entry { flex: 1; min-width: 0; }
+.delete-pill {
+  justify-content: center;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  height: 36px;
+  font-size: 12px;
+  outline: none;
+}
+.delete-pill button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--secondary);
+}
+.delete-pill button:hover, .status.error { color: #ff5f57; }
+.delete-pill button.danger { background: #ff5f57; color: #141414; }
+.delete-pill button:focus-visible { outline: 1px solid var(--app-accent); outline-offset: -2px; }
+.status.success { color: #00ccaa; }
+.saved-row:has(.delete-pill [role="status"]) .clipboard-entry { pointer-events: none; visibility: hidden; }
+.palette[data-locked="true"] { -webkit-app-region: no-drag; }
+.tool-toggle[aria-pressed="true"], .copy-label.done, .bookmark[aria-pressed="true"] { color: var(--app-accent); }
+
+.launch-row, .copy-label, .preferences .download-theme { display: flex; align-items: center; gap: 8px; }
+.launch-row .command { flex: 1; min-width: 0; }
+.bookmark, .back-top {
+  background: transparent;
+  color: var(--secondary);
+  border: 0;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.bookmark[aria-pressed="false"] { opacity: 0; }
+.launch-row:hover .bookmark, .launch-row:focus-within .bookmark, .launch-row:has(.selected) .bookmark { opacity: 1; }
+.back-top { position: relative; color: var(--app-accent); }
+.back-top svg:first-child { position: absolute; transform: rotate(-90deg); }
+.preferences .download-theme { margin-top: 8px; height: 40px; justify-content: center; border: 1px solid var(--line); border-radius: 20px; white-space: nowrap; overflow: hidden; }
+.preferences .download-theme[aria-busy="true"] {
+  background: repeating-linear-gradient(115deg, transparent 0 8px, color-mix(in srgb, var(--app-accent) 12%, transparent) 8px 16px);
+}
+@keyframes download-drift { to { background-position: 18px 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .palette:not([data-motion="off"]) .download-theme[aria-busy="true"] { animation: download-drift .7s linear infinite; }
+}
+.copy-label { color: var(--secondary); }
+.copy-label > div { display: flex; }
+.palette .clipboard-entry .copy-label span { flex: none; overflow: visible; }
+.palette .sync { height: 36px; border-radius: 20px; padding: 0 16px; font-size: 14px; font-weight: 500; }
+.sync.updated { color: var(--app-accent); background: color-mix(in srgb, var(--app-accent) 10%, transparent); }
+.sync > span:first-child { position: relative; display: inline-flex; width: 16px; height: 16px; }
+.sync svg { position: absolute; inset: 0; width: 16px; height: 16px; }
+.palette .sync svg { stroke-width: 2; }
+.morph { display: inline-block; white-space: pre; }
+.morph .relative { position: relative; display: inline-flex; }
+.morph .inline-block { display: inline-block; }
+.morph .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }

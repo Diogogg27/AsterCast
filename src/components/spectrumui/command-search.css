@@ -1,0 +1,60 @@
+.command-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--secondary);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 13px;
+  height: 32px;
+  cursor: pointer;
+}
+.command-toggle:hover, .command-toggle[aria-pressed=true] {
+  background: var(--line);
+  color: var(--app-text);
+  border-color: var(--app-accent);
+}
+.command-search [role=rowgroup] + [role=rowgroup] { margin-top: 10px; }
+.command-search .group-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  color: var(--secondary);
+  font-weight: 500;
+  letter-spacing: .035em;
+}
+.command-search .group-heading small { font-size: 11px; font-variant-numeric: tabular-nums; }
+.command-search .group-heading::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+.command-search .launch-row {
+  padding-right: 6px;
+  border-radius: min(var(--corner), 10px);
+  transition: background-color 130ms ease;
+}
+.command-search [role=gridcell]:first-child { flex: 1; min-width: 0; display: flex; }
+.command-search [role=gridcell]:last-child { width: 32px; }
+.command-search .launch-row[aria-selected=true] {
+  background: color-mix(in srgb, var(--accent-base) 23%, var(--line));
+  box-shadow: inset 3px 0 var(--app-accent);
+}
+.command-search .launch-row .command { background: transparent; }
+.command-search .command.selected::after { display: none; }
+.command-search .command.selected svg { color: var(--app-text); }
+.command-search .command.selected svg:last-child { color: var(--secondary); }
+.command-search .group-heading + .launch-row { scroll-margin-top: 36px; }
+.search-empty {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  height: 100%;
+  font-size: var(--type);
+}
+.search-empty small, .search-empty svg { color: var(--secondary); }
+@media (prefers-reduced-motion: no-preference) {
+  .palette:not([data-motion="off"]) .command-search { animation: commands-in 160ms ease-out; }
+}
+@keyframes commands-in { from { opacity: 0; transform: translateY(3px); } }

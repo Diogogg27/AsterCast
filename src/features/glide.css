@@ -1,0 +1,30 @@
+.glide-nav {position:relative;isolation:isolate;}
+.glide-nav::before {
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  left:0;top:0;transform:translate(var(--gx),var(--gy));
+  width:var(--gw);height:var(--gh);border-radius:7px;background:var(--line);
+}
+.palette nav.glide-nav button:is(:hover,[aria-pressed="true"]) {
+  background:transparent;color:var(--app-accent);border-color:transparent;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .palette:not([data-motion="off"]) .glide-nav::before {
+    transition-property:transform,width,height;
+    transition-duration:340ms;
+    transition-timing-function:cubic-bezier(.22,.68,.28,1);
+  }
+  .palette:not([data-motion="off"]) :is(.glide-nav button,.widgets button,.page-controls button,.cloud-menu button,.pin-toggle,.customize,.admin) {
+    transition:color 200ms ease, background-color 220ms ease, border-color 220ms ease;
+  }
+  .palette:not([data-motion="off"]) button svg[stroke="currentColor"] {
+    transition:filter 220ms ease, transform 260ms ease;
+  }
+  .palette:not([data-motion="off"]) .cloud-menu section {
+    animation:cloud-open 260ms cubic-bezier(.22,.68,.28,1);
+  }
+}
+@keyframes cloud-open {from {opacity:0;translate:0 4px}}
+.colorflow-background {
+  position:absolute; inset:0; width:100%; height:100%; border:0;
+  z-index:-2; pointer-events:none; transition:opacity 240ms ease;
+}

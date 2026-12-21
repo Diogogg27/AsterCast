@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-electron/
+*.tsbuildinfo
+.env
+.env.*
+secrets/
+release/
+*.log

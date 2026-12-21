@@ -1,0 +1,24 @@
+appId: studio.dscreative.astercast
+productName: AsterCast
+directories:
+  output: release
+electronDist: node_modules/electron/dist
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+  - THIRD_PARTY_NOTICES.txt
+extraResources:
+  - from: assets/branding/simbolo.ico
+    to: astercast.ico
+win:
+  icon: assets/branding/simbolo.ico
+  target: nsis
+nsis:
+  artifactName: AsterCast-Setup-${version}.exe
+  oneClick: false
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  runAfterFinish: false
+  deleteAppDataOnUninstall: false
