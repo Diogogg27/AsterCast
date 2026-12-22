@@ -1,23 +1,24 @@
 import {useState,type CSSProperties} from "react";
-import {Bot,Palette,SquareTerminal,Sparkles,Terminal,X,FolderOpen,Search} from "lucide-react";
-export type Provider="codex"|"opencode"|"gemini";
-const names={codex:"GPT",opencode:"OpenCode",gemini:"Gemini"};
-const icons={codex:Bot,opencode:SquareTerminal,gemini:Sparkles};
+import {Bot,Palette,Sparkles,Terminal,X,FolderOpen,Search} from "lucide-react";
+export type Provider="codex"|"gemini";
+const names={codex:"GPT",gemini:"Gemini"};
+const icons={codex:Bot,gemini:Sparkles};
 const themes:Record<string,string[]>={
-  AsterCast:[],OpenCode:["#0a0a0a","#fab283","#eeeeee"],Gemini:["#10141d","#8ab4f8","#e8eaed"],
+  AsterCast:[],Gemini:["#10141d","#8ab4f8","#e8eaed"],
   "Tokyo Night":["#1a1b26","#7aa2f7","#c0caf5"],Dracula:["#282a36","#bd93f9","#f8f8f2"],
   Nord:["#2e3440","#88c0d0","#eceff4"],"Catppuccin Mocha":["#1e1e2e","#cba6f7","#cdd6f4"],
   "GitHub Dark":["#0d1117","#58a6ff","#e6edf3"],"Solarized Dark":["#002b36","#2aa198","#eee8d5"],
   "Ayu Dark":["#0b0e14","#e6b450","#bfbdb6"],Vercel:["#000000","#aaaaff","#fafafa"],
   "Solarized Light":["#fdf6e3","#268bd2","#073642"],"GitHub Light":["#ffffff","#0969da","#24292f"]
 };
-const blank={name:"",theme:"AsterCast",accent:"",bg:"",text:"",size:15,mono:false};
+const blank={browser:false,name:"",theme:"AsterCast",accent:"",bg:"",text:"",size:15,mono:false};
 type Pref=typeof blank;
 export function useTabs(provider:Provider){
   const [prefs,setPrefs]=useState<Partial<Record<Provider,Pref>>>(()=>JSON.parse(localStorage.getItem("aster.tabs")||"{}"));
-  const pref=prefs[provider]||blank;
+  const currentPref=prefs[provider]||blank;
+  const pref=Object.hasOwn(themes,currentPref.theme)?currentPref:{...currentPref,theme:"AsterCast"};
   function update(patch:Partial<Pref>){
-    const next={...prefs,[provider]:{...pref,...patch}};
+    const next={codex:prefs.codex,gemini:prefs.gemini,[provider]:{...pref,...patch}};
     localStorage.setItem("aster.tabs",JSON.stringify(next));
     setPrefs(next);
   }
@@ -44,18 +45,19 @@ export function Tabs({provider,choose,tabs,models,model,pick,reading,current,clo
       const Icon=icons[id];
       return <button key={id} title={names[id]} disabled={reading} aria-pressed={provider===id} onClick={()=>{setMenu("");choose(id)}}><Icon size={14}/>{prefs[id]?.name||names[id]}</button>
     })}
-    <select aria-label="Modelo" title={model||"Modelo"} disabled={current} value={model} onChange={e=>pick(e.target.value)}>
-      <option value="">{provider==="opencode"?"Escolher modelo":"Padrão"}</option>
+    <button aria-label="Conta pessoal gratuita" title="Usar conta pessoal no navegador" aria-pressed={!!pref.browser} disabled={current || reading} onClick={()=>{update({browser:!pref.browser});setMenu("");closePreview()}}>Grátis</button>
+    {pref.browser?<small className="browser-label">Conta pessoal</small>:<><select aria-label="Modelo" title={model||"Modelo"} disabled={current} value={model} onChange={e=>pick(e.target.value)}>
+      <option value="">Padrão</option>
       {models.map(m=><option key={m} value={m}>{m}</option>)}
     </select>
-    <button aria-label="Buscar modelo" title="Buscar modelo" onClick={()=>toggle("models")}><Search size={14}/></button>
+    <button aria-label="Buscar modelo" title="Buscar modelo" onClick={()=>toggle("models")}><Search size={14}/></button></>}
     <button aria-label="Terminais" title="Terminais e ferramentas" onClick={()=>toggle("terminal")}><Terminal size={15}/></button>
     <button aria-label="Personalizar aba" title="Personalizar aba" onClick={()=>toggle("theme")}><Palette size={15}/></button>
     {menu && <div className="tab-sheet" onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();setMenu("")}}}>
       <header>{menu==="theme"?"Aparência · "+names[provider]:menu==="models"?"Modelos · "+models.length:"Terminais locais"}
         <button aria-label="Fechar painel" onClick={()=>setMenu("")}><X size={15}/></button></header>
       {menu==="models"?<>
-        <input autoFocus placeholder="Buscar por provedor ou modelo…" value={filter} onChange={e=>filterBy(e.target.value)}/>
+        <input autoFocus placeholder="Buscar modelo…" value={filter} onChange={e=>filterBy(e.target.value)}/>
         <div className="model-list">{matches.map(m=><button disabled={current} key={m} aria-pressed={model===m} onClick={()=>{pick(m);setMenu("");closePreview()}}>{m}</button>)}
         {!matches.length && <small>{models.length?"Nenhum resultado.":"Catálogo em carregamento ou indisponível."}</small>}</div>
       </>:menu==="theme"?<>
@@ -67,7 +69,7 @@ export function Tabs({provider,choose,tabs,models,model,pick,reading,current,clo
           {(["bg","accent","text"] as const).map((k,i)=><label key={k}>{["Fundo","Destaque","Texto"][i]}<input type="color" value={pref[k]||themes[pref.theme]?.[i]||["#10141d","#8ab4f8","#e8eaed"][i]} onChange={e=>update({[k]:e.target.value})}/></label>)}
         </div>
         <div className="tab-colors"><label>{pref.size}px<input type="range" min={12} max={20} value={pref.size} onChange={e=>update({size:+e.target.value})}/></label>
-        <button aria-pressed={pref.mono} onClick={()=>update({mono:!pref.mono})}>Monoespaçada</button><button onClick={()=>update(blank)}>Restaurar</button></div>
+        <button aria-pressed={pref.mono} onClick={()=>update({mono:!pref.mono})}>Monoespaçada</button><button onClick={()=>update({...blank,browser:pref.browser})}>Restaurar</button></div>
         <div className="assistant-answer">Prévia da resposta em {names[provider]}</div>
       </>:<>
         <small>Abra uma sessão interativa com as permissões, ferramentas e conectores da sua CLI. A conversa e os anexos ficam aqui.</small>

@@ -51,8 +51,8 @@ declare global {
       importLinks(rows:{folderPath?:string[];title:string;url:string;folder:string}[]):Promise<number>;
       assistantFiles():Promise<{name:string;bytes:Uint8Array}[]>;
       models(provider:string):Promise<string[]>;
-      ask(provider:"codex"|"opencode"|"gemini",text:string,web:boolean,model?:string):Promise<{answer?:string;error?:string;auth?:boolean;searched?:boolean}>;
-      openSource(provider:"codex"|"opencode"|"gemini",address:string):Promise<boolean>;
+      ask(provider:"codex"|"gemini",text:string,web:boolean,model?:string):Promise<{answer?:string;error?:string;auth?:boolean;searched?:boolean}>;
+      openSource(provider:"codex"|"gemini",address:string):Promise<boolean>;
       cancelAsk():Promise<void>;
       terminal(target:string,folder:boolean):Promise<boolean>;
       openAssistant(target:"codex"):Promise<boolean>;

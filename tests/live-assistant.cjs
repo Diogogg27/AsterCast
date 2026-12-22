@@ -51,12 +51,12 @@ app.once("browser-window-created",(_,win)=>win.webContents.once("did-finish-load
     await shot("gpt-start");
     assert.ok(await run('window.aster.ask("bad","x",false).then(x=>!!x.error)'));
     if(process.env.TEST_GPT==="1") {
-      await web.insertText("Pesquise na web a página oficial da CLI do OpenCode. Dê um resumo curto e a URL da fonte.");
+      await web.insertText("Pesquise na web a página oficial do Electron. Dê um resumo curto e a URL da fonte.");
       await click(".ask");
       await check('!q(".assistant textarea").disabled',900);
       await shot("gpt-answer");
       if (!await run('!!q(".assistant-answer")')) throw Error(await run('q(".assistant-output").innerText'));
-      assert(await run('q(".assistant-answer").innerText.includes("opencode.ai")'));
+      assert(await run('q(".assistant-answer").innerText.includes("electronjs.org")'));
       await check('!!q(".assistant-sources button")');
       assert.equal(await run('window.aster.openSource("codex","file:///invalid")'),false);
       console.log("GPT returned source, web event",await run('q(".assistant-output small").innerText.startsWith("Pesquisa na web")'));
@@ -64,18 +64,11 @@ app.once("browser-window-created",(_,win)=>win.webContents.once("did-finish-load
       await click(".assistant-actions button:nth-child(3)");
       await click(".assistant-actions form button:last-child");
       const data=JSON.parse(fs.readFileSync(path.join(tmp,"widgets.json")));
-      assert(data.notes[0].includes("opencode.ai") && data.tasks[0].text.includes("OpenCode"));
+      assert(data.notes[0].includes("electronjs.org") && data.tasks[0].text.includes("Electron"));
     }
     await click(".assistant-heading button:nth-child(2)");
-    await check('q(".assistant-heading select").length>1');
-    await shot("opencode-start");
-    if(process.env.TEST_OPENCODE==="1") {
-      await run('(()=>{const s=q(".assistant-heading select");s.value="opencode/deepseek-v4.1-flash-free";s.dispatchEvent(new Event("change",{bubbles:true}));q(".assistant textarea").focus()})()');
-      await web.insertText("Responda apenas OK, sem ferramentas.");
-      await click(".ask");
-      await check('!q(".assistant textarea").disabled',700);
-      console.log("OpenCode",await run('q(".assistant-answer") ? "response received" : q(".assistant-center").innerText'));
-    }
+    await check('q(".assistant-heading select").length>1',300);
+    await shot("gemini-start");
     await click(".back-button");
     await command("meus favoritos");
     await check('!!q(".favorite-card")');

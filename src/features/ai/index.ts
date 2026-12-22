@@ -8,15 +8,10 @@ const assistantCommands: Command[] = [
     category:"IA", icon:"", action:({openView})=>openView("codex")
   },
   {
-    id:"opencode", title:"OpenCode", subtitle:"Modelos do terminal",
-    keywords:["assistente","codigo","programacao","open code","terminal"],
-    category:"IA", icon:"", action:({openView})=>openView("opencode")
-  },
-  {
     id: "chatgpt",
     title: "Abrir ChatGPT",
-    subtitle: "Usar sua conta oficial do ChatGPT",
-    keywords: ["ai", "llm", "modelo", "chat", "openai"],
+    subtitle: "Conta pessoal gratuita · Abrir no navegador",
+    keywords: ["grátis", "gratuito", "free", "conta pessoal", "ai", "llm", "modelo", "chat", "openai"],
     icon: "✦",
     category: "IA",
     action: () => window.aster.openExternal("https://chatgpt.com/")
@@ -28,8 +23,8 @@ const assistantCommands: Command[] = [
   {
     id: "gemini-web",
     title: "Abrir Gemini",
-    subtitle: "Usar sua conta oficial do Google",
-    keywords: ["ai", "llm", "modelo", "google", "gemini"],
+    subtitle: "Conta pessoal gratuita · Abrir no navegador",
+    keywords: ["grátis", "gratuito", "free", "conta pessoal", "ai", "llm", "modelo", "google", "gemini"],
     icon: "✧",
     category: "IA",
     action: () => window.aster.openExternal("https://gemini.google.com/app")

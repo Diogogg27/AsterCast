@@ -1,6 +1,9 @@
 // Build first. TEST_GPT=1 additionally sends a public test question to the local ChatGPT login.
 const {app,clipboard,globalShortcut}=require("electron");
 const path=require("node:path"),fs=require("node:fs"),assert=require("node:assert/strict");
+let copied="",opened="";
+clipboard.writeText=async text=>{copied=text};
+require("electron").shell.openExternal=async address=>{opened=address};
 const tmp=fs.mkdtempSync(path.join(app.getPath("temp"),"live-"));
 app.setPath("userData",tmp);
 process.env.LOCALAPPDATA=tmp;
@@ -96,24 +99,26 @@ app.once("browser-window-created",(_,win)=>win.webContents.once("did-finish-load
       assert(await run('q(".assistant-output").innerText.includes("Guia de identidade")'));
       console.log("GPT read PDF");
     }
+    const free='[aria-label="Conta pessoal gratuita"]';
+    await click(free);
+    await click(".personal-web button");
+    await shot("studio-free");
+    await click(".ask");
+    assert.equal(opened,"https://chatgpt.com/");
+    assert(copied.startsWith("Resuma") && copied.includes("Guia de identidade") && !copied.includes("Estudo de cores"));
     await click(".assistant-heading button:nth-child(2)");
-    await check('q(".assistant-heading select").length>1',180);
-    console.log("OpenCode",await run('q(".assistant-heading select").length-1'));
+    await check('q(".assistant-heading select").length>1',350);
+
     await click('[aria-label="Buscar modelo"]');
-    await web.insertText("opencode/");
+    await web.insertText("gemini");
     await wait(300);
-    await shot("studio-code");
+    await shot("studio-models");
     await click('[aria-label="Fechar painel"]');
     await click('[aria-label="Personalizar aba"]');
     await run('(()=>{let s=q(".tab-fields select");s.value="Tokyo Night";s.dispatchEvent(new Event("change",{bubbles:true}))})()');
     await wait(200);
     await shot("studio-theme");
     await click('[aria-label="Fechar painel"]');
-    if(process.env.TEST_OC==="1"){
-      console.log("OpenCode",await run('window.aster.ask("opencode","Responda somente OK.",false,"opencode/deepseek-v4.1-flash-free").then(x=>x.answer?"Resposta OK":x.error)'));
-    }
-    await click(".assistant-heading button:nth-child(3)");
-    await check('q(".assistant-heading select").length>1',300);
     console.log("Gemini",await run('q(".assistant-heading select").length-1'));
     await click('[aria-label="Terminais"]');
     await shot("studio-terminal");
@@ -122,7 +127,12 @@ app.once("browser-window-created",(_,win)=>win.webContents.once("did-finish-load
       console.log("Gemini",await run('window.aster.ask("gemini","Responda somente OK.",false,"gemini-4-neon-low").then(x=>x.answer?"Resposta OK":x.error)'));
     }
     assert.equal(await run('window.aster.terminal("invalid",false)'),false);
-    assert.equal(await run('window.aster.ask("opencode","teste",false,"invalid/foo").then(x=>!!x.error)'),true);
+    assert.equal(await run('window.aster.ask("invalid","teste",false,"invalid/foo").then(x=>!!x.error)'),true);
+    await click(free);
+    await click(".personal-web button");
+    await click(".ask");
+    assert.equal(opened,"https://gemini.google.com/app");
+    assert.equal(await run('window.aster.openExternal("https://chatgpt.com/?q=secret").then(()=>false,()=>true)'),true);
     await click(".back-button");
     web.reload();
     await wait(2200);
@@ -132,7 +142,8 @@ app.once("browser-window-created",(_,win)=>win.webContents.once("did-finish-load
     await check('q(".project-list")?.innerText.includes("Design System")');
     assert.equal(await run('document.querySelectorAll(".file-list input").length'),2);
     assert.equal(await run('document.querySelectorAll(".file-list input:checked").length'),0);
-    console.log("Journal, projects and persistence OK");
+    await check('!!q(".personal-web")');
+    console.log("Journal, projects, both web accounts, clipboard and persistence OK");
     app.exit(0);
   } catch(error){console.error(error);app.exit(1);}
 }));

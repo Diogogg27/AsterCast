@@ -2,13 +2,13 @@
 
 Central de comandos para Windows x64 criada pela DS Creative. Pressione **Alt + Espaço** para localizar um aplicativo, abrir uma pasta, consultar um documento ou guardar uma ideia sem sair do teclado.
 
-[**Baixar AsterCast 0.1.16 para Windows**](https://github.com/Diogogg27/AsterCast/releases/download/v0.1.16/AsterCast-Setup-0.1.16.exe) · [Última versão e SHA-256](https://github.com/Diogogg27/AsterCast/releases/latest) · [Relatar problema](https://github.com/Diogogg27/AsterCast/issues)
+[**Baixar AsterCast 0.1.18 para Windows**](https://github.com/Diogogg27/AsterCast/releases/download/v0.1.18/AsterCast-Setup-0.1.18.exe) · [Última versão e SHA-256](https://github.com/Diogogg27/AsterCast/releases/latest) · [Relatar problema](https://github.com/Diogogg27/AsterCast/issues)
 
 ![Diário com entradas de exemplo](docs/diario.png)
 
 ## Primeiros passos
 
-1. Baixe o instalador x64 e o arquivo SHA256SUMS.txt na página da versão. No PowerShell, execute `Get-FileHash .\AsterCast-Setup-0.1.16.exe` e compare o resultado. O instalador beta não tem assinatura digital.
+1. Baixe o instalador x64 e o arquivo SHA256SUMS.txt na página da versão. No PowerShell, execute `Get-FileHash .\AsterCast-Setup-0.1.18.exe` e compare o resultado. O instalador beta não tem assinatura digital.
 2. Instale para seu usuário e abra pelo menu Iniciar. Clique no ícone da bandeja se a janela estiver oculta. Se outro app ocupar Alt + Espaço, confira o atalho na bandeja e altere nas configurações.
 3. Digite o nome da ferramenta. Use ↑ e ↓ para navegar, Enter para executar e Esc para voltar. Use o botão Arquivos para pesquisar no computador.
 4. O histórico da área de transferência começa desligado. Para ativá-lo, abra o menu do ícone da bandeja. Ele guarda até 50 textos, inclusive informações sensíveis que você copiar. Desligar a captura preserva registros anteriores. Exclua-os no histórico quando necessário.
@@ -31,11 +31,11 @@ Central de comandos para Windows x64 criada pela DS Creative. Pressione **Alt + 
 AsterCast não fornece contas, créditos ou chaves. Faça login diretamente no programa do provedor. Reinicie o AsterCast após alterar o PATH. Os modelos disponíveis variam por instalação, acesso, saldo e cota.
 
 - **GPT** usa o [Codex](https://developers.openai.com/codex/) com login do ChatGPT. O seletor usa o catálogo local visível do Codex.
-- **OpenCode** lê `opencode models` e envia ao identificador selecionado em `opencode run`. Requer a [CLI](https://opencode.ai/docs/cli/) disponível no PATH. Não requer o Desktop. Verifique a cobrança do provedor antes de enviar. O código 429 indica limite do serviço.
+- **Grátis com conta pessoal** funciona sem instalar CLIs nem configurar chaves. Selecione GPT ou Gemini e clique em Grátis. Use Resumir, Revisar ou Pesquisar para preparar a pergunta. Copiar e abrir coloca a pergunta e o texto dos documentos marcados na área de transferência. Cole com Ctrl + V e revise no site oficial. O conteúdo pode permanecer no histórico local. Não há envio automático. Consulte os limites do [ChatGPT Free](https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq) e do [Gemini](https://support.google.com/gemini/answer/16275805).
 - **Gemini** usa [Antigravity CLI](https://antigravity.google/docs/cli/headless/) com login Google e catálogo de `agy models`. O menu inclui também Gemini CLI clássico, gcloud, gsutil e bq quando instalados. O Google Cloud pode gerar custos independentes da assinatura.
 - A consulta rápida tem restrições de ferramentas. O terminal interativo é uma sessão separada. Skills, extensões e conectores dependem da configuração da CLI e da pasta escolhida. Perguntas e anexos não são transferidos para essa sessão.
 
-![Busca de modelos em uma instalação de exemplo](docs/modelos.png)
+![Conta pessoal e atalhos de escrita](docs/modelos.png)
 
 ## Dados e limites
 
@@ -67,7 +67,7 @@ Para desenvolvimento com atualização automática, execute `npm run dev`. Para 
 | Documentos | PDF.js em worker local carregado sob demanda. |
 | Distribuição | electron-builder, NSIS, Windows x64, instalação por usuário. |
 
-Depois do build, use `.\node_modules\.bin\electron.cmd tests/command-search.cjs` para validar a busca. O teste `tests/studio.cjs` usa perfil temporário e requer os catálogos das três CLIs. Consultas reais só são executadas quando as variáveis de teste correspondentes são habilitadas.
+Depois do build, use `.\node_modules\.bin\electron.cmd tests/command-search.cjs` para validar a busca. O teste `tests/studio.cjs` usa perfil temporário e requer os catálogos das duas CLIs. Consultas reais só são executadas quando as variáveis de teste correspondentes são habilitadas.
 
 ## Projeto
 

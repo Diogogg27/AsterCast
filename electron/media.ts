@@ -24,7 +24,7 @@ async function pick(owner: BrowserWindow, options: OpenDialogOptions) {
 export async function registerMedia(owner: BrowserWindow) {
   ipcMain.handle("assistant:terminal",async(event,target:string,chooseFolder:boolean)=>{
     if(event.sender!==owner.webContents || event.senderFrame!==owner.webContents.mainFrame)return false;
-    const commands=new Map([["codex","codex.exe"],["gemini","agy.exe"],["gemini-cli","gemini.cmd"],["opencode","opencode.cmd"],["gcloud","gcloud.cmd --version"],["gsutil","gsutil.cmd version"],["bq","bq.cmd version"]]);
+    const commands=new Map([["codex","codex.exe"],["gemini","agy.exe"],["gemini-cli","gemini.cmd"],["gcloud","gcloud.cmd --version"],["gsutil","gsutil.cmd version"],["bq","bq.cmd version"]]);
     const command=commands.get(target);
     if(!command)return false;
     const cwd=chooseFolder?(await pick(owner,{title:"Pasta de trabalho do terminal",properties:["openDirectory"]})).filePaths[0]:app.getPath("home");
@@ -134,9 +134,8 @@ export async function registerMedia(owner: BrowserWindow) {
   });
   const texture = path.join(storage, "background.png");
   const directory = path.join(storage, "sound-folder.txt");
-  const effects = path.join(app.getPath("home"),".config","opencode","skills","brag","assets","sfx");
+  const effects = path.join(storage,"Sons");
   const folders = new Map([
-    ["OpenCode", path.join(app.getPath("home"), ".config", "opencode", "sounds")],
     ["Interface", path.join(effects, "interface")],
     ["Cliques", path.join(effects, "ui")],
     ["Teclado", path.join(effects, "keyboard")]

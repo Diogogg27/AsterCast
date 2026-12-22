@@ -1,22 +1,20 @@
 import { app, ipcMain, shell, type IpcMainInvokeEvent } from "electron";
 import { execFile, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import { createInterface } from "node:readline";
 
 const run = promisify(execFile);
-type Provider = "codex" | "opencode" | "gemini";
+type Provider = "codex" | "gemini";
 type Reply = { answer?: string; error?: string; auth?: boolean; searched?: boolean };
-const bin = "node_modules/@opencode/cli/bin/opencode.exe";
 
 const powershell = path.join(process.env.SystemRoot || "C:/Windows","System32/WindowsPowerShell/v1.0/powershell.exe");
 async function executable(provider:Provider) {
   if(provider!=="codex"){
     const roots=(process.env.PATH||"").split(path.delimiter).map(x=>x.replace(/^"|"$/g,"")).filter(path.isAbsolute);
-    if(provider==="gemini")return [...roots.map(root=>path.join(root,"agy.exe")),path.join(app.getPath("home"),"AppData/Local/agy/bin/agy.exe")].find(existsSync);
-    return roots.flatMap(root=>[path.join(root,"opencode.exe"),path.join(root,bin)]).find(existsSync);
+    return [...roots.map(root=>path.join(root,"agy.exe")),path.join(app.getPath("home"),"AppData/Local/agy/bin/agy.exe")].find(existsSync);
   }
   // The Store changes the installation directory on every Codex update.
   const pkg = await run(powershell,["-NoProfile","-NonInteractive","-Command",
@@ -38,7 +36,7 @@ function environment() {
 }
 
 const login = (provider:Provider):Reply => ({ auth:true, error: provider==="codex"
-  ? "Entre com o ChatGPT no Codex para continuar." : provider==="gemini"?"Entre com sua conta Google no Antigravity CLI.":"Confira o login deste provedor no terminal OpenCode." });
+  ? "Entre com o ChatGPT no Codex para continuar." : "Entre com sua conta Google no Antigravity CLI." });
 
 async function prepare(provider: Provider, file:string, cwd:string, env:NodeJS.ProcessEnv) {
   const options = {cwd, env, windowsHide:true, timeout:15000};
@@ -46,11 +44,6 @@ async function prepare(provider: Provider, file:string, cwd:string, env:NodeJS.P
     const status = await run(file,["login","status"],options);
     return /logged in using chatgpt/i.test(status.stdout + status.stderr);
   }
-  if(provider==="gemini")return true;
-  const deny = {action:"*",resource:"*",effect:"deny"};
-  const agent = {mode:"primary",description:"Consulta do AsterCast",permissions:[deny]};
-  const research = {...agent,permissions:[deny,{action:"websearch",resource:"*",effect:"allow"}]};
-  await writeFile(path.join(cwd,"opencode.json"),JSON.stringify({agents:{astercast:agent,"astercast-web":research}}),"utf8");
   return true;
 }
 
@@ -70,9 +63,9 @@ async function ask(provider:Provider, text:string, web:boolean, job: Job, model:
     ...(model?["--model",model]:[]),"--ignore-user-config","--ephemeral","--skip-git-repo-check","--sandbox","read-only",
     "--disable","shell_tool","--disable","apps","--disable","plugins","--disable","hooks",
     "--disable","memories","--no-subagents","--color","never","--json","-"
-  ] : provider==="gemini" ? ["--input-format","stream-json","--output-format","stream-json","--print-timeout","210s","--disable-slash-commands",
+  ] : ["--input-format","stream-json","--output-format","stream-json","--print-timeout","210s","--disable-slash-commands",
     "--settings",JSON.stringify({permissions:{deny:["read_file(*)","write_file(*)","mcp(*)","command(*)","execute_url(*)","download_url(*)",...(web?[]:["read_url(*)"])]}}),
-    "--model",model||"gemini-4-neon-low"] : ["run","--standalone","--format","json","--archived","--agent",web?"astercast-web":"astercast","--model",model];
+    "--model",model||"gemini-4-neon-low"];
   const header = "Responda em português do Brasil de forma direta e concisa em texto simples. Não acesse o computador. " +
     (web ? "Pesquise na web e inclua URLs das fontes consultadas. Avise se não puder pesquisar." : "Não use ferramentas ou a internet.");
   return new Promise(resolve=>{
@@ -104,9 +97,6 @@ async function ask(provider:Provider, text:string, web:boolean, job: Job, model:
             else if(typeof event.result?.response==="string")answer=event.result.response;
           }
           if(event.event==="tool_use" && JSON.stringify(event.tool_use?.name||"").includes("search"))searched=true;
-        } else if (provider==="opencode") {
-          if (event.type==="text" && typeof event.part?.text==="string") answer+=event.part.text;
-          if (event.part?.tool==="websearch" && event.part?.state?.status==="completed") searched=true;
         }
       } catch { /* Ignore non-protocol logs. */ }
     });
@@ -137,10 +127,10 @@ export function registerAssistant() {
     return true;
   });
   app.on("before-quit",()=>running?.abort.abort());
-  const catalog:Record<Provider,string[]>={codex:[],opencode:[],gemini:[]};
+  const catalog:Record<Provider,string[]>={codex:[],gemini:[]};
   ipcMain.handle("assistant:models",async(event,provider:Provider)=>{
     mainFrame(event);
-    if(provider!=="codex" && provider!=="opencode" && provider!=="gemini")return [];
+    if(provider!=="codex" && provider!=="gemini")return [];
     let names:string[];
     if(provider==="codex"){
       const home=process.env.CODEX_HOME || path.join(app.getPath("home"),".codex");
@@ -151,16 +141,15 @@ export function registerAssistant() {
       if(!file)return [];
       const result=await run(file,["models"],{cwd:app.getPath("userData"),windowsHide:true,timeout:30000,env:environment()});
       const lines=result.stdout.split(/\r?\n/).map(line=>line.trim());
-      names=provider==="gemini"?lines.map(line=>line.split("\t")[0]).filter(id=>id.startsWith("gemini-")):lines.filter(line=>/^[\w.-]+\/[\w.~/:+-]+$/.test(line));
+      names=lines.map(line=>line.split("\t")[0]).filter(id=>id.startsWith("gemini-"));
     }
-    return catalog[provider]=[...new Set(names.filter(name=>provider==="opencode" || /^[a-z0-9][a-z0-9._-]{0,90}$/i.test(name)))];
+    return catalog[provider]=[...new Set(names.filter(name=>/^[a-z0-9][a-z0-9._-]{0,90}$/i.test(name)))];
   });
   ipcMain.handle("assistant:ask", async (event, provider:Provider, text:string, web:boolean, model=""):Promise<Reply>=>{
     mainFrame(event);
     if (running) return {error:"Já existe uma consulta em andamento."};
-    if ((provider!=="codex" && provider!=="opencode" && provider!=="gemini") || typeof text!=="string" || !text.trim() || text.length>90000 || (model!=="" && !catalog[provider].includes(model)) || typeof web!=="boolean")
+    if ((provider!=="codex" && provider!=="gemini") || typeof text!=="string" || !text.trim() || text.length>90000 || (model!=="" && !catalog[provider].includes(model)) || typeof web!=="boolean")
       return {error:"Confira o texto da pergunta."};
-    if(provider==="opencode" && !model)return {error:"Escolha um modelo do terminal."};
     running={abort:new AbortController()};
     try {
       answers.delete(provider);

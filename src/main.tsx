@@ -1,5 +1,5 @@
 import { AssistantPanel, useAssistant } from "./features/ai/AssistantPanel";
-import { Bot, SquareTerminal } from "lucide-react";
+import { Bot } from "lucide-react";
 import { TiltCard, TiltCardItem } from "./components/spectrumui/tilt-card";
 import { ExpandableActionBar } from "./components/motion/expandable-action-bar";
 import { CommandSearch } from "./components/spectrumui/command-search";
@@ -45,11 +45,11 @@ import "./features/layout.css";
 
 const BorderBeam = lazy(() => import("border-beam"));
 const shortTitles: Record<string, string> = {
-  codex: "GPT", opencode: "OpenCode", chatgpt: "ChatGPT", gemini: "Gemini", applications: "Apps", links: "Favoritos",
+  codex: "GPT", chatgpt: "ChatGPT", gemini: "Gemini", applications: "Apps", links: "Favoritos",
   "clipboard-history": "Histórico", settings: "Ajustes"
 };
 const icons: Record<string, typeof Search> = {
-  codex: Bot, opencode: SquareTerminal, recent: History, translate: Languages, links: BookMarked, chatgpt: MessageCircle, gemini: Sparkles, applications: LayoutGrid,
+  codex: Bot, recent: History, translate: Languages, links: BookMarked, chatgpt: MessageCircle, gemini: Sparkles, applications: LayoutGrid,
   "clipboard-history": ClipboardList, snippets: TextQuote, settings: SlidersHorizontal
 };
 
@@ -432,7 +432,7 @@ function App() {
           }}/>
         {look.hints && <kbd>Esc</kbd>}
       </div>
-      {view === "codex" || view === "opencode" || view === "gemini" ?
+      {view === "codex" || view === "gemini" ?
         <AssistantPanel key={view} provider={view} choose={setView} assistant={assistant} look={look}/> :
         view === "recent" ? <Recent look={look}/> : view === "links" ? <Library enabled={enabled}/> : view === "translate" ? <Translate/> :
         view === "profile" ? <ProfileEditor profile={profile} save={next => { setProfile(next); setView(null); }}/> :

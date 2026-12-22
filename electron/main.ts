@@ -348,7 +348,7 @@ app.whenReady().then(async () => {
   });
   ipcMain.handle("external:open", async (_event, address: string) => {
     const url = new URL(address);
-    if (!["chatgpt.com", "gemini.google.com"].includes(url.hostname)) {
+    if (!["https://chatgpt.com/", "https://gemini.google.com/app"].includes(url.href)) {
       throw new Error("O endereço solicitado não é permitido.");
     }
     await shell.openExternal(url.toString());
