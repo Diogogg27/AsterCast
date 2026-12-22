@@ -2,15 +2,15 @@
 
 Central de comandos para Windows x64 criada pela DS Creative. Pressione **Alt + Espaço** para localizar um aplicativo, abrir uma pasta, consultar um documento ou guardar uma ideia sem sair do teclado.
 
-[**Baixar AsterCast 0.1.18 para Windows**](https://github.com/Diogogg27/AsterCast/releases/download/v0.1.18/AsterCast-Setup-0.1.18.exe) · [Última versão e SHA-256](https://github.com/Diogogg27/AsterCast/releases/latest) · [Relatar problema](https://github.com/Diogogg27/AsterCast/issues)
+[**Baixar AsterCast 0.1.19 para Windows**](https://github.com/Diogogg27/AsterCast/releases/download/v0.1.19/AsterCast-Setup-0.1.19.exe) · [Última versão e SHA-256](https://github.com/Diogogg27/AsterCast/releases/latest) · [Relatar problema](https://github.com/Diogogg27/AsterCast/issues)
 
-![Diário com entradas de exemplo](docs/diario.png)
+![Tela inicial com busca, previsão e manchetes](docs/inicio.png)
 
 ## Primeiros passos
 
-1. Baixe o instalador x64 e o arquivo SHA256SUMS.txt na página da versão. No PowerShell, execute `Get-FileHash .\AsterCast-Setup-0.1.18.exe` e compare o resultado. O instalador beta não tem assinatura digital.
-2. Instale para seu usuário e abra pelo menu Iniciar. Clique no ícone da bandeja se a janela estiver oculta. Se outro app ocupar Alt + Espaço, confira o atalho na bandeja e altere nas configurações.
-3. Digite o nome da ferramenta. Use ↑ e ↓ para navegar, Enter para executar e Esc para voltar. Use o botão Arquivos para pesquisar no computador.
+1. Baixe o instalador x64 e o arquivo SHA256SUMS.txt na página da versão. No PowerShell, execute `Get-FileHash .\AsterCast-Setup-0.1.19.exe` e compare o resultado. O instalador beta não tem assinatura digital.
+2. Instale para seu usuário e abra pelo menu Iniciar. Clique no ícone da bandeja se a janela estiver oculta. Alt + Espaço traz a janela para frente e foca a busca. Se outro app ocupar o atalho, confira na bandeja se Ctrl + Shift + Espaço está disponível enquanto o AsterCast tenta recuperar a combinação original.
+3. Digite o nome da ferramenta. Use ↑ e ↓ para navegar, Enter para executar e Esc para voltar. Use o ícone de pasta para pesquisar arquivos no computador ou Ctrl + K para listar comandos.
 4. O histórico da área de transferência começa desligado. Para ativá-lo, abra o menu do ícone da bandeja. Ele guarda até 50 textos, inclusive informações sensíveis que você copiar. Desligar a captura preserva registros anteriores. Exclua-os no histórico quando necessário.
 
 ## Recursos
@@ -20,9 +20,13 @@ Central de comandos para Windows x64 criada pela DS Creative. Pressione **Alt + 
 | Comandos | Pesquise aplicativos, recentes, atalhos, arquivos, snippets e cálculos. |
 | Favoritos | Acesse a biblioteca local por pasta e acompanhe as alterações do Chrome. A prévia HTTPS depende de o site permitir incorporação. |
 | Organização | Crie tarefas e entradas no diário. Alt + ← e Alt + → trocam de nota no editor. |
-| Painel | Alterne entre previsão, notícias, tarefas e notas. Personalize cartões, fontes, cores, opacidade e movimento. |
+| Painel | Veja a previsão de quatro dias e as manchetes ao redor da busca central. Use as setas para trocar de manchetes. Digite “Configurar início” para escolher cidade, unidade e fonte. |
 | Assistentes | Crie projetos, importe PDF, texto ou código e marque os documentos para a próxima pergunta. Ctrl + Enter envia. |
 | Terminais | Selecione o símbolo de terminal para abrir a CLI na pasta pessoal ou em uma pasta de projeto, com as permissões da própria ferramenta. |
+
+Os ícones no topo abrem acesso rápido, recentes, favoritos, tarefas, notas e ajustes do painel. Também é possível buscar essas ferramentas pelo nome.
+
+![Diário com entradas de exemplo](docs/diario.png)
 
 ![Personalização da aba do assistente](docs/temas.png)
 

@@ -1,5 +1,5 @@
 import { AssistantPanel, useAssistant } from "./features/ai/AssistantPanel";
-import { Bot } from "lucide-react";
+import { Bot, ArrowRight, ListChecks, StickyNote } from "lucide-react";
 import { TiltCard, TiltCardItem } from "./components/spectrumui/tilt-card";
 import { ExpandableActionBar } from "./components/motion/expandable-action-bar";
 import { CommandSearch } from "./components/spectrumui/command-search";
@@ -28,7 +28,7 @@ import { useRef, type CSSProperties } from "react";
 import { AppearancePanel } from "./features/settings/AppearancePanel";
 import "@fontsource/oxanium/300.css";
 import "@fontsource/rajdhani/300.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { AppWindow, ClipboardList, LayoutGrid, MessageCircle, Search, SlidersHorizontal, Sparkles, TextQuote } from "lucide-react";
 import "@fontsource/oxanium/400.css";
@@ -42,6 +42,7 @@ import { FolderSearch, Folder as LocalFolder } from "lucide-react";
 import { launcherCommands } from "./features";
 import "./styles.css";
 import "./features/layout.css";
+import "./features/dashboard.css";
 
 const BorderBeam = lazy(() => import("border-beam"));
 const shortTitles: Record<string, string> = {
@@ -49,7 +50,7 @@ const shortTitles: Record<string, string> = {
   "clipboard-history": "Histórico", settings: "Ajustes"
 };
 const icons: Record<string, typeof Search> = {
-  codex: Bot, recent: History, translate: Languages, links: BookMarked, chatgpt: MessageCircle, gemini: Sparkles, applications: LayoutGrid,
+  tasks:ListChecks, notes:StickyNote, dashboard:SlidersHorizontal, codex: Bot, recent: History, translate: Languages, links: BookMarked, chatgpt: MessageCircle, gemini: Sparkles, applications: LayoutGrid,
   "clipboard-history": ClipboardList, snippets: TextQuote, settings: SlidersHorizontal
 };
 
@@ -62,6 +63,7 @@ function App() {
   useEffect(() => { void window.aster.profile().then(setProfile); }, []);
   const assistant = useAssistant();
   const [opening,setOpening]=useState(0);
+  const [quick,setQuick]=useState(false);
   const [browseCommands, setBrowseCommands] = useState(false);
   const [query, setQuery] = useState("");
   const [favoriteOrder, setFavoriteOrder] = useState<string[]>([]);
@@ -109,6 +111,7 @@ function App() {
     player.volume = look.volume / 100;
     return window.aster.onShown(() => {
       setView(null);
+      setQuick(false);
       setBrowseCommands(false);
       setQuery("");
       setApplicationQuery("");
@@ -116,7 +119,6 @@ function App() {
       setCopied("");
       setError("");
       setOpening(n=>n+1);
-      requestAnimationFrame(()=>searchBox.current?.focus());
       setFavoriteOrder(look.favorites);
       setSelectedIndex(0);
       void play(look.opening).catch(() => {});
@@ -128,6 +130,9 @@ function App() {
   const [drive,setDrive]=useState("");
   const [drives,setDrives]=useState<string[]>([]);
   const searchBox=useRef<HTMLInputElement>(null);
+  useLayoutEffect(()=>{
+    if(opening)searchBox.current?.focus({preventScroll:true});
+  },[opening]);
   const fileMode = query.startsWith("/");
   useEffect(()=>{
     if(fileMode)void window.aster.fileDrives().then(items=>{setDrives(items);if(!items.includes(drive))setDrive("");},()=>setDrive(""));
@@ -207,6 +212,7 @@ function App() {
   }, [selectedIndex, filtered, view]);
 
   const layout = fileMode || mathMode || commandMode ? "list" : look.homeLayout;
+  const landing=!view && !commandMode && !fileMode && !mathMode && !quick;
   const arc=layout==="arc" && filtered.length>0;
   const activeIndex = filtered[selectedIndex] ? selectedIndex : 0;
   const activeCommand = filtered[activeIndex];
@@ -214,6 +220,7 @@ function App() {
   useEffect(() => setSelectedIndex(0), [query, layout, look.cardWidth, commandMode]);
   const resetSearch = (browse = false) => {
     setQuery("");
+    setQuick(false);
     setBrowseCommands(browse);
     setFavoriteOrder(look.favorites);
     setSelectedIndex(0);
@@ -234,7 +241,7 @@ function App() {
         if (event.key === "Escape") setView(null);
         return;
       }
-      if (event.target instanceof Element && event.target.closest(".widgets, .expandable-bar")) {
+      if (event.target instanceof Element && event.target.closest(".widgets, .expandable-bar") && !(event.ctrlKey && event.key.toLowerCase()==="k")) {
         if (event.key === "Escape") document.querySelector<HTMLInputElement>(".search-row input")?.focus();
         return;
       }
@@ -248,7 +255,7 @@ function App() {
       }
       if (event.key === "Escape") {
         event.preventDefault();
-        if (commandMode || query) resetSearch();
+        if (commandMode || query || quick) resetSearch();
         else window.close();
         return;
       }
@@ -259,6 +266,13 @@ function App() {
         return;
       }
       if (event.target instanceof HTMLButtonElement && event.key === "Enter") return;
+      if(landing){
+        if(event.key==="ArrowDown" || event.key==="Enter"){
+          event.preventDefault();
+          resetSearch(true);
+        }
+        return;
+      }
       const editing = event.target instanceof HTMLInputElement && event.target.value.length > 0;
       const jump = commandMode ? 6 : page.size;
       const delta = event.key === "ArrowDown" ? page.columns : event.key === "ArrowUp" ? -page.columns :
@@ -275,7 +289,7 @@ function App() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [arc, commandMode, query, filtered, selectedIndex, view, page.size, page.columns, settings]);
+  }, [landing, quick, arc, commandMode, query, filtered, selectedIndex, view, page.size, page.columns, settings]);
 
   useEffect(() => {
     if (view === "clipboard") void refreshClipboardHistory();
@@ -377,7 +391,7 @@ function App() {
   } as CSSProperties;
   return (
     <>
-    <main data-icon-metal={metalOn} data-depth={look.cardDepth} data-card-shadow={look.cardShadow} data-card-border={look.cardBorder}
+    <main data-landing={landing} data-icon-metal={metalOn} data-depth={look.cardDepth} data-card-shadow={look.cardShadow} data-card-border={look.cardBorder}
       data-card={look.cardStyle} data-corners={look.corners} data-locked={look.locked} className="palette" style={appearanceStyle} data-border={look.border} data-shadow={look.shadow} data-fit={look.fit} data-theme={look.theme} data-font={look.font} data-texture={look.texture}
       data-motion={look.motion} data-density={look.density} data-size={look.size} data-weight={look.weight}>
       {enabled && look.colorFlow > 0 && <iframe className="colorflow-background"
@@ -387,7 +401,7 @@ function App() {
       {!look.locked && <div className="window-grip" aria-hidden="true"/>}
       <div className="search-row">
         {view ? <button className="back-button" type="button" onClick={() => setView(null)}>‹ Voltar</button> : <>
-          <Search size={18} aria-hidden />
+          {landing?<span className="home-prefix">astercast<span>/</span></span>:<Search size={18} aria-hidden />}
           <input ref={searchBox} autoFocus role="combobox" aria-autocomplete="list" aria-haspopup="grid"
             aria-expanded={commandMode} aria-controls={commandMode ? "command-results" : undefined}
             aria-activedescendant={commandMode && activeCommand ? "command-" + activeIndex : undefined}
@@ -397,11 +411,13 @@ function App() {
             if (!text.trim()) setFavoriteOrder(look.favorites);
             setCopied("");
             setSelectedIndex(0);
+            setQuick(false);
             setQuery(text);
             setError("");
           }}
-            aria-label={fileMode?"Buscar arquivos locais":"Buscar aplicativos e comandos"} placeholder={fileMode?"Nome do arquivo…":commandMode ? "Buscar comandos e aplicativos…" : "Buscar…     = calcular"} />
-          {!fileMode && <button className="command-toggle" type="button" aria-pressed={commandMode}
+            aria-label={fileMode?"Buscar arquivos locais":"Buscar aplicativos e comandos"} placeholder={fileMode?"Nome do arquivo…":commandMode ? "Buscar comandos e aplicativos…" : "O que você procura?"} />
+          {quick && <button className="command-toggle" aria-label="Voltar ao início" onClick={()=>resetSearch()}><X size={15}/></button>}
+          {!fileMode && !landing && <button className="command-toggle" type="button" aria-pressed={commandMode}
             aria-label={commandMode ? "Fechar pesquisa por comando" : "Pesquisa por comando"}
             title={commandMode ? "Voltar ao início (Esc)" : "Pesquisa por comando (Ctrl+K)"}
             onClick={() => resetSearch(!commandMode)}>
@@ -412,9 +428,10 @@ function App() {
             {drives.map(root=><option key={root} value={root}>{root.slice(0,2)}</option>)}
           </select>}
           <button className="file-mode" aria-label="Arquivos locais" aria-pressed={fileMode} title={fileMode?"Voltar à busca geral":"Pesquisar arquivos locais"}
-            onClick={()=>{setBrowseCommands(false);setQuery(fileMode?"":"/"+query);setError("");searchBox.current?.focus();}}>
-            <FolderSearch size={17}/>{fileMode?"Voltar":"Arquivos"}
+            onClick={()=>{setQuick(false);setBrowseCommands(false);setQuery(fileMode?"":"/"+query);setError("");searchBox.current?.focus();}}>
+            <FolderSearch size={17}/>{landing?null:fileMode?"Voltar":"Arquivos"}
           </button>
+          {landing && <button type="button" className="home-go" title="Todos os comandos · Ctrl + K" aria-label="Pesquisa por comando" onClick={()=>resetSearch(true)}><ArrowRight size={20}/></button>}
         </>}
         <ExpandableActionBar label="Controles da janela" stacked enabled={enabled}
           items={[
@@ -430,9 +447,11 @@ function App() {
             if (id === "lock") updateAppearance({ locked: !look.locked });
             if (id === "pin") togglePinned();
           }}/>
-        {look.hints && <kbd>Esc</kbd>}
+        {look.hints && !landing && <kbd>Esc</kbd>}
       </div>
-      {view === "codex" || view === "gemini" ?
+      {landing ? <Widgets key={opening} mode="home" open={setView} quick={()=>{setQuick(true);searchBox.current?.focus()}}/> :
+        view==="notes" || view==="tasks" || view==="dashboard" ? <Widgets mode={view} open={setView}/> :
+        view === "codex" || view === "gemini" ?
         <AssistantPanel key={view} provider={view} choose={setView} assistant={assistant} look={look}/> :
         view === "recent" ? <Recent look={look}/> : view === "links" ? <Library enabled={enabled}/> : view === "translate" ? <Translate/> :
         view === "profile" ? <ProfileEditor profile={profile} save={next => { setProfile(next); setView(null); }}/> :
@@ -506,7 +525,6 @@ function App() {
           })}
           </div>
           </>}
-          {(layout === "horizontal" || arc) && !query.trim() && <Widgets />}
           {!results && !filtered.length && !!query.trim() && <div role="status" className="empty">
             {searching && look.indicator === "orb" && <Orb value={look} />}
             {fileMode ? term.length < 2 ? drive ? "Digite pelo menos dois caracteres para pesquisar em "+drive : "Área de Trabalho, Documentos e Downloads · Digite ao menos dois caracteres." :
@@ -529,7 +547,7 @@ function App() {
           commandMode && !view ? <span role="status">{filtered.length} {filtered.length === 1 ? "resultado" : "resultados"}
             {loadingApps ? "　 Carregando aplicativos…" : look.hints && !!filtered.length && "　 ↑ ↓ Navegar　 Enter · Abrir　 Ctrl+D · Favorito"}</span> :
           fileMode && !view ? <span>{searching?"Buscando… · ":""}Enter · Mostrar no Explorador</span> :
-          look.hints && (view ? <span>Esc para voltar</span> : <span>↑ ↓ Navegar　 Enter · Abrir</span>)}
+          look.hints && !landing && (view ? <span>Esc para voltar</span> : <span>↑ ↓ Navegar　 Enter · Abrir</span>)}
         <CloudMenu/>
         {view !== "settings" && <button className="customize settings-icon" title="Aparência" aria-label="Aparência" onClick={() => setView("settings")}>
           <SlidersHorizontal size={18} aria-hidden />

@@ -18,7 +18,7 @@ import { choices, defaults, visibility, ranges, events, type Appearance } from "
 
 const labels = {
   cardDepth: "Profundidade", cardShadow: "Sombra", cardBorder: "Borda",
-  homeLayout: "Início", recentLayout: "Recentes", corners: "Cantos", rowCount: "Por fileira", cardWidth: "Colunas da grade", cardStyle: "Fundo",
+  homeLayout: "Acesso rápido", recentLayout: "Recentes", corners: "Cantos", rowCount: "Por fileira", cardWidth: "Colunas da grade", cardStyle: "Fundo",
   metal: "Metal", metalBend: "Reação ao cursor", orb: "Estilo", indicator: "Indicador", beamSize: "Estilo", beamColor: "Paleta", beamTheme: "Contraste",
   theme: "Tema", font: "Fonte", weight: "Peso", size: "Tamanho", density: "Espaçamento",
   texture: "Textura", motion: "Movimento", shadow: "Sombra", border: "Borda", fit: "Imagem"
@@ -128,7 +128,7 @@ export function AppearancePanel({ local,setLocal,apps,value, update, sounds, set
             <button disabled={busy} onClick={()=>changeLocal(()=>window.aster.addCard(false))}>+ Arquivo ou app</button>
             <button disabled={busy} onClick={()=>changeLocal(()=>window.aster.addCard(true))}>+ Pasta</button>
           </div>
-          <small>Desmarque para ocultar no início. A busca continua disponível.</small>
+          <small>Desmarque para ocultar no acesso rápido. A busca continua disponível.</small>
           {[...local,...launcherCommands,...apps.filter(a=>value.favorites.includes(a.id)).map(a=>({id:a.id,title:a.name}))].map(({id,title})=>{
             const card=local.find(item=>item.id===id);
             const hidden=value.hiddenCards.includes(id);

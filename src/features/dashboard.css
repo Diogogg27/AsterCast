@@ -1,0 +1,74 @@
+main.palette[data-landing=true] {
+  grid-template: 202px 54px minmax(0,1fr) 56px / minmax(0,1fr);
+  --gutter: 36px;
+  --ink: color-mix(in srgb,var(--app-accent) 72%,var(--app-text));
+}
+.palette[data-landing=true] .search-row {
+  grid-area:2/1;
+  margin-inline:var(--gutter);
+  padding:0 11px 0 20px;
+  height:54px;
+  border-radius:12px;
+  border:1px solid color-mix(in srgb,var(--app-text) 19%,transparent);
+  background:color-mix(in srgb,var(--app-text) 4%,var(--app-surface));
+  gap:8px;
+}
+.palette[data-landing=true] .search-row:focus-within {
+  border-color:color-mix(in srgb,var(--app-accent) 55%,var(--line));
+  box-shadow:0 5px 22px #0001;
+}
+.palette[data-landing=true] .search-row .expandable-bar {position:absolute;top:16px;right:20px;z-index:2;}
+.home-prefix {font-size:18px;letter-spacing:-.04em;color:var(--app-text)}
+.home-prefix span {color:var(--ink);padding-left:3px;}
+.palette[data-landing=true] .search-row input {font-size:17px;}
+.palette[data-landing=true] .search-row :is(.file-mode,.home-go) {display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:8px;padding:0;background:none;color:var(--secondary);cursor:pointer;}
+.palette[data-landing=true] .search-row .home-go {color:var(--ink);}
+.palette[data-landing=true] .search-row :is(.file-mode,.home-go):hover {color:var(--app-text);background:var(--line);}
+.palette[data-landing=true] footer {grid-area:4/1;}
+.widgets.day-home {display:contents;}
+.day-top,.day-news {margin-inline:var(--gutter);min-width:0;}
+.day-top {grid-area:1/1;padding-top:17px;}
+.day-tools,.dateline,.place,.now,.reading {display:flex;align-items:center;}
+.day-tools {height:36px;gap:2px;}
+.dateline {gap:16px;color:var(--secondary);font-size:13px;margin-right:14px;white-space:nowrap;}
+.dateline time {font-size:16px;font-weight:500;color:var(--ink);}
+.day-tools button {padding:7px;}
+.weather-zone {position:relative;margin-top:15px;}
+.day-home .place {position:absolute;top:0;left:0;gap:6px;}
+.day-home .place button {padding:3px 4px;color:var(--app-text);}
+.day-home .place span {max-width:258px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.day-home .place svg {color:var(--ink);}
+.weather-zone>p {padding:54px 0 0;text-align:center;}
+.weather-note {position:absolute;bottom:-15px;left:0;}
+.day-home .forecast {grid-template-columns:minmax(0,1fr) repeat(4,73px);gap:4px;margin:0;align-items:center;}
+.day-home .forecast>div {height:114px;border:0;background:none;border-radius:0;}
+.day-home .forecast .now {padding-top:24px;gap:14px;}
+.day-home .forecast svg {color:var(--ink);flex-shrink:0;}
+.day-home .reading {font-size:62px;letter-spacing:-.055em;font-weight:300;line-height:1;}
+.day-home .reading .unit {font-size:.62em;vertical-align:top;}
+.day-home .summary {display:grid;gap:5px;min-width:0;}
+.day-home .summary strong {font-size:15px;line-height:1.1;}
+.day-home .summary small {font-size:12px;}
+.day-home .forecast .day {gap:12px;padding:6px 0;}
+.day-home .forecast .day:nth-child(2) {border-left:1px solid var(--line);}
+.day-home .day .weekday {color:var(--ink);}
+.day-home .day .range {font-size:14px;gap:6px;}
+.day-home .day .range small {font-size:12px;border:0;padding:0;}
+.day-news {grid-area:3/1;min-height:0;padding-top:12px;}
+.day-news .widget-line {gap:4px;min-height:37px;}
+.day-news .widget-line strong {font-weight:500;font-size:15px;}
+.day-news .widget-line>small {margin-right:6px;color:var(--ink);}
+.day-news .widget-line button {padding:6px;}
+.day-news .news-cards {display:flex;flex-direction:column;gap:0;margin:2px 0 0;}
+.day-news .headline {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 145px;gap:14px;border:0;border-radius:0;height:43px;background:none;padding:0;border-top:1px solid var(--line);}
+.day-news .headline .story-title {grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font-size:14px;}
+.day-news .headline .byline {grid-column:2;grid-row:1;min-width:0;gap:10px;}
+.day-news .byline strong {color:var(--secondary);font-weight:400;font-size:12px;}
+.day-news .byline svg,.day-news .byline small {color:var(--ink);}
+.widgets.day-home .headline:hover {color:var(--ink);border-color:var(--line);}
+.widgets.day-home .headline:hover .story-title {color:var(--ink);}
+.day-home[data-frame=false] .headline {border:0;}
+.day-news>p {padding-top:30px;text-align:center;}
+.palette .widgets.standalone {display:block;padding:20px 28px;margin:0;border:0;}
+.standalone .journal {height:100%;}
+.standalone h2 {font-size:18px;font-weight:500;}

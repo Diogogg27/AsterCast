@@ -20,6 +20,7 @@ if (app.isPackaged) {
   app.setAppUserModelId("studio.dscreative.astercast");
 }
 let paletteWindow: BrowserWindow | undefined;
+let palettePinned=true;
 let isQuitting = false;
 const clipboardHistory: ClipboardEntry[] = [];
 const clipboardHistoryLimit = 50;
@@ -184,7 +185,7 @@ async function createPalette() {
     frame: false,
     transparent: true,
     resizable: false,
-    alwaysOnTop: true,
+    alwaysOnTop: palettePinned,
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false,
@@ -193,7 +194,6 @@ async function createPalette() {
   });
 
   await registerMedia(paletteWindow);
-  paletteWindow.on("show", () => paletteWindow?.webContents.send("palette:shown"));
   paletteWindow.webContents.setWindowOpenHandler(()=>({action:"deny"}));
   paletteWindow.webContents.on("will-navigate",event=>event.preventDefault());
   const devServerUrl = !app.isPackaged && process.env.VITE_DEV_SERVER_URL;
@@ -206,11 +206,10 @@ async function createPalette() {
   paletteWindow.once("ready-to-show", () => {
     paletteWindow?.center();
     if (process.argv.includes("--tray")) return;
-    paletteWindow?.show();
-    paletteWindow?.focus();
+    revealPalette();
   });
   paletteWindow.on("blur", () => {
-    if (!choosingMedia && !paletteWindow?.isAlwaysOnTop()) paletteWindow?.hide();
+    if (!choosingMedia && !palettePinned) paletteWindow?.hide();
   });
   paletteWindow.on("close", (event) => {
     if (!isQuitting) {
@@ -220,15 +219,62 @@ async function createPalette() {
   });
 }
 
+let focusRetry:ReturnType<typeof setTimeout>|undefined;
+let lastActivation=-Infinity;
+function revealPalette() {
+  const win=paletteWindow;
+  if(!win || win.isDestroyed() || choosingMedia)return;
+  const visible=win.isVisible() && !win.isMinimized();
+  const now=performance.now();
+  // Key repeat must not tear down the search field while the user starts typing.
+  if(visible && win.isFocused() && now-lastActivation<120)return;
+  lastActivation=now;
+  clearTimeout(focusRetry);
+  if(win.isMinimized())win.restore();
+  if(!visible && !appSettings.appearance.locked)win.center();
+  const raise=()=>{
+    win.setAlwaysOnTop(true);
+    try{
+      win.show();
+      win.moveTop();
+      win.focus();
+      win.webContents.focus();
+    }finally{
+      if(!palettePinned)win.setAlwaysOnTop(false);
+    }
+  };
+  raise();
+  win.webContents.send("palette:shown");
+  // A restoring window can lose the first focus request to the previous app.
+  if(!win.isFocused())focusRetry=setTimeout(()=>{
+    if(!win.isDestroyed() && win.isVisible() && !win.isMinimized() && !choosingMedia && !win.isFocused())raise();
+  },65);
+}
+
 function togglePalette() {
-  if (!paletteWindow) return;
-  if (paletteWindow.isVisible()) {
-    paletteWindow.hide();
-  } else {
-    if (!appSettings.appearance.locked) paletteWindow.center();
-    paletteWindow.show();
-    paletteWindow.focus();
-  }
+  if(paletteWindow?.isVisible() && !paletteWindow.isMinimized())paletteWindow.hide();
+  else revealPalette();
+}
+
+let fallbackActive=false;
+const fallbackKey="Ctrl+Shift+Space";
+function registerPaletteShortcut(){
+  const preferred=appSettings.shortcut;
+  if(globalShortcut.register(preferred,revealPalette))return;
+  fallbackActive=preferred!==fallbackKey && globalShortcut.register(fallbackKey,revealPalette);
+  // Windows startup utilities can briefly own the accelerator. Keep the user's preference.
+  const retry=setInterval(()=>{
+    if(appSettings.shortcut!==preferred || globalShortcut.isRegistered(preferred)){
+      clearInterval(retry);
+      return;
+    }
+    if(!globalShortcut.register(preferred,revealPalette))return;
+    clearInterval(retry);
+    if(fallbackActive)globalShortcut.unregister(fallbackKey);
+    fallbackActive=false;
+    updateTray();
+  },5000);
+  retry.unref();
 }
 
 function validKey(key:unknown):key is string {
@@ -236,7 +282,7 @@ function validKey(key:unknown):key is string {
 }
 function updateTray() {
   if (!tray) return;
-  const key=appSettings.shortcut;
+  const key=fallbackActive?fallbackKey:appSettings.shortcut;
   const label=key.replace("Space","Espaço").split("+").join(" + ");
   const status=label+(globalShortcut.isRegistered(key)?" ativo":" indisponível");
   tray.setToolTip("AsterCast · "+status);
@@ -256,8 +302,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
 app.on("second-instance",(_,args)=>{
   if(args.includes("--tray"))return;
-  paletteWindow?.show();
-  paletteWindow?.focus();
+  revealPalette();
 });
 app.whenReady().then(async () => {
   await loadClipboardHistory();
@@ -270,29 +315,31 @@ app.whenReady().then(async () => {
   registerAssistant();
   registerFiles();
   await createPalette();
-  if (!globalShortcut.register(appSettings.shortcut,togglePalette) && globalShortcut.register("Ctrl+Shift+Space",togglePalette)) {
-    appSettings.shortcut="Ctrl+Shift+Space";
-  }
+  registerPaletteShortcut();
   if (app.isPackaged) {
     tray=new Tray(path.join(process.resourcesPath,"astercast.ico"));
     tray.on("click",togglePalette);
     updateTray();
   }
-  ipcMain.handle("shortcut:get",()=>({key:appSettings.shortcut,active:globalShortcut.isRegistered(appSettings.shortcut)}));
+  ipcMain.handle("shortcut:get",()=>({key:appSettings.shortcut,active:globalShortcut.isRegistered(appSettings.shortcut),fallback:fallbackActive?fallbackKey:undefined}));
   ipcMain.handle("shortcut:set",async (_,key:unknown)=>{
     if (!validKey(key)) return false;
     const old=appSettings.shortcut;
     if (old===key && globalShortcut.isRegistered(key))return true;
-    if (!globalShortcut.register(key,togglePalette))return false;
+    const reuse=fallbackActive && key===fallbackKey;
+    if (!reuse && !globalShortcut.register(key,revealPalette))return false;
     try { await saveSettings({shortcut:key}); }
-    catch(error){globalShortcut.unregister(key);throw error;}
+    catch(error){if(!reuse)globalShortcut.unregister(key);throw error;}
+    if(fallbackActive && !reuse)globalShortcut.unregister(fallbackKey);
+    fallbackActive=false;
     if (old!==key)globalShortcut.unregister(old);
     updateTray();
     return true;
   });
   ipcMain.handle("palette:hide", () => paletteWindow?.hide());
   ipcMain.handle("palette:set-pinned", (_event, pinned: boolean) => {
-    paletteWindow?.setAlwaysOnTop(pinned);
+    palettePinned=pinned===true;
+    paletteWindow?.setAlwaysOnTop(palettePinned);
   });
   ipcMain.handle("clipboard:get-history", () => clipboardHistory);
   ipcMain.handle("clipboard:copy", async (_event, text: string) => {
@@ -356,7 +403,7 @@ app.whenReady().then(async () => {
 });
 
 }
-app.on("will-quit", () => globalShortcut.unregisterAll());
+app.on("will-quit", () => {clearTimeout(focusRetry);globalShortcut.unregisterAll();});
 app.on("before-quit", () => {
   isQuitting = true;
 });

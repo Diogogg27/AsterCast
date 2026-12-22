@@ -1,7 +1,7 @@
 import { TiltCard, TiltCardItem } from "../components/spectrumui/tilt-card";
-import {GlideNav} from "./Glide";
+import type { CommandView } from "../core/command";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Cloud, CloudRain, CloudSnow, CloudSun, ArrowUpRight, ListChecks, MapPin, Moon, Newspaper, Plus, RefreshCw, SlidersHorizontal, StickyNote, Sun, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Cloud, CloudRain, CloudSnow, CloudSun, BookMarked, History, LayoutGrid, ArrowUpRight, ListChecks, MapPin, Moon, Newspaper, Plus, RefreshCw, SlidersHorizontal, StickyNote, Sun, X } from "lucide-react";
 import "./widgets.css";
 
 export type City = { name: string; lat: number; lon: number };
@@ -9,8 +9,6 @@ export type Weather = {
   current: {temperature_2m:number; weather_code:number; apparent_temperature:number; relative_humidity_2m:number; wind_speed_10m:number; is_day:number};
   daily: {time:string[]; weather_code:number[]; temperature_2m_max:number[]; temperature_2m_min:number[]};
 };
-const pages = ["Tempo", "Notícias", "Tarefas", "Notas"];
-const icons = [CloudSun, Newspaper, ListChecks, StickyNote];
 export const initial = {
   city: {name:"São Paulo · BR", lat:-23.55, lon:-46.63}, source:"g1", fahrenheit:false, first:0,
   tasks: [] as {text:string; done:boolean; id:string}[], notes:[""], noteDates:[] as string[], framed:true
@@ -35,7 +33,7 @@ function Forecast({data, edit}: {data:WidgetData; edit:()=>void}) {
     let active = true;
     const refresh = () => {
       setStatus("Consultando o tempo…");
-      void aster.weather(data.city.lat,data.city.lon).then(result => {
+      void aster.weather(data.city.lat,data.city.lon,tick>0).then(result => {
         if (!result.current || !result.daily?.time) throw Error();
         if (active) { setReport(result); setStatus(""); }
       }).catch(() => {if(active) setStatus("Tempo indisponível. Tente atualizar.");});
@@ -47,25 +45,27 @@ function Forecast({data, edit}: {data:WidgetData; edit:()=>void}) {
   const temp = (degrees:number, unit="") => <span>{Math.round(data.fahrenheit ? degrees*1.8+32 : degrees)}<span className="unit">°{unit}</span></span>;
   const now = report?.current;
   const {Icon,text} = condition(now?.weather_code ?? 0, Boolean(now?.is_day));
-  return <>
-    <div className="widget-line"><button onClick={edit}><MapPin size={14}/>{data.city.name}</button>
-      <small>Open-Meteo</small><button aria-label="Atualizar tempo" onClick={() => setTick(tick+1)}><RefreshCw size={14}/></button></div>
-    {status ? <p role="status">{status}</p> : report && now && <div className="forecast">
-      <TiltCard className="current-weather"><div className="degrees"><Icon size={38}/>{temp(now.temperature_2m,data.fahrenheit ? "F" : "C")}</div>
-        <TiltCardItem depth={16}>{text}</TiltCardItem><small className="weather-details">
-          <span>Sensação <b>{temp(now.apparent_temperature)}</b></span>
-          <span>Umidade <b>{now.relative_humidity_2m}%</b></span>
-          <span>Vento <b>{Math.round(now.wind_speed_10m)} km/h</b></span>
-        </small></TiltCard>
+  return <div className="weather-zone">
+    <div className="place">
+      <button title="Escolher cidade" onClick={edit}><MapPin size={14}/><span>{data.city.name}</span></button>
+      <button title="Atualizar previsão · Open-Meteo" aria-label="Atualizar tempo" onClick={() => setTick(tick+1)}><RefreshCw size={13}/></button>
+    </div>
+    {status && !report ? <p role="status">{status}</p> : report && now && <div className="forecast">
+      <div className="now"><Icon size={54} strokeWidth={1.15}/><div className="reading">{temp(now.temperature_2m)}</div>
+        <div className="summary"><strong>{text}</strong>
+        <small>Sensação de {temp(now.apparent_temperature,data.fahrenheit ? "F" : "C")}</small>
+        <small>{now.relative_humidity_2m}% umidade · {Math.round(now.wind_speed_10m)} km/h</small></div>
+      </div>
       {report.daily.time.map((day,index)=>{
         const {Icon:WeatherIcon,text:description} = condition(report.daily.weather_code[index]);
         return <TiltCard className="day" title={description} key={day}>
-          <small className="weekday">{index ? new Date(day+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long"}).replace("-feira","") : "Hoje"}</small>
+          <small className="weekday">{index ? new Date(day+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","") : "Hoje"}</small>
           <WeatherIcon className="day-icon" size={26} aria-label={description}/><TiltCardItem depth={14} className="range">{temp(report.daily.temperature_2m_max[index])}<small>{temp(report.daily.temperature_2m_min[index])}</small></TiltCardItem>
         </TiltCard>;
       })}
     </div>}
-  </>;
+    {report && status && <small className="weather-note">{status}</small>}
+  </div>;
 }
 
 function News({source}: {source:string}) {
@@ -76,7 +76,8 @@ function News({source}: {source:string}) {
   useEffect(()=>{
     let active=true;
     setStatus("Buscando notícias…");
-    void aster.news(source).then(xml=>{
+    setOffset(0);
+    void aster.news(source,tick>0).then(xml=>{
       const document = new DOMParser().parseFromString(xml,"application/xml");
       const articles = Array.from(document.querySelectorAll("item")).map(item=>({
         publisher:item.querySelector("source")?.textContent?.trim() || (source==="g1" ? "G1" : "Agência Brasil"),
@@ -92,14 +93,14 @@ function News({source}: {source:string}) {
   },[source,tick]);
   return <>
     <div className="widget-line"><strong>Notícias de hoje</strong>
-      <small>{new Date().toLocaleDateString("pt-BR")}</small>
+      <small>{items.length>0 && !status ? (offset+1)+"–"+Math.min(items.length,offset+3)+" de "+items.length : source==="g1"?"g1":"Agência Brasil"}</small>
       <button aria-label="Atualizar notícias" onClick={()=>setTick(tick+1)}><RefreshCw size={14}/></button>
       <button aria-label="Manchetes anteriores" disabled={!offset} onClick={()=>setOffset(offset-3)}><ChevronLeft size={16}/></button>
       <button aria-label="Outras manchetes" disabled={offset+3>=items.length} onClick={()=>setOffset(offset+3)}><ChevronRight size={16}/></button>
     </div>
     {status ? <p role="status">{status}</p> : <div className="news-cards">{items.slice(offset,offset+3).map(item=>
       <TiltCard as="button" className="headline" key={item.link} title={item.title} onClick={()=>void aster.article(item.link).catch(()=>setStatus("Link indisponível."))}>
-        <TiltCardItem depth={24} className="byline"><strong>{item.publisher}</strong><small>{new Date(item.date).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</small><ArrowUpRight size={14}/></TiltCardItem>
+        <TiltCardItem depth={24} className="byline"><strong title={item.publisher}>{item.publisher}</strong><small>{new Date(item.date).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</small><ArrowUpRight size={14}/></TiltCardItem>
         <TiltCardItem depth={10} className="story-title">{item.title}</TiltCardItem>
       </TiltCard>)}</div>}
   </>;
@@ -218,68 +219,55 @@ function Options({data,change,close}: Props & {close:()=>void}) {
       <div className="widget-grid">
         <label>Temperatura<select value={Number(data.fahrenheit)} onChange={event=>change({fahrenheit:event.target.value==="1"})}><option value="0">Celsius</option><option value="1">Fahrenheit</option></select></label>
         <label>Notícias<select value={data.source} onChange={event=>change({source:event.target.value})}><option value="g1">G1</option><option value="br">Agência Brasil</option></select></label>
-        <label>Página inicial<select value={data.first} onChange={event=>change({first:Number(event.target.value)})}>{pages.map((name,index)=><option key={name} value={index}>{name}</option>)}</select></label>
         <label>Estilo<select value={Number(data.framed)} onChange={event=>change({framed:event.target.value==="1"})}><option value="1">Com moldura</option><option value="0">Sem moldura</option></select></label>
       </div>}
   </div>;
 }
 
-export function Widgets() {
+function Dateline(){
+  const [now,setNow]=useState(()=>new Date());
+  useEffect(()=>{const timer=setInterval(()=>setNow(new Date()),10000);return ()=>clearInterval(timer)},[]);
+  return <div className="dateline"><time>{now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</time>
+    {now.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}</div>;
+}
+
+export function Widgets({mode,open,quick}:{mode:"home"|"notes"|"tasks"|"dashboard";open:(v:CommandView|null)=>void;quick?:()=>void}) {
   const [data,setData]=useState<WidgetData>();
-  const [page,setPage]=useState(0);
-  const [editing,setEditing]=useState(false);
   const [error,setError]=useState("");
-  const root=useRef<HTMLElement>(null);
   const current=useRef(initial);
-  const direction=useRef(0);
   useEffect(()=>{
     let active=true;
     void aster.loadWidgets().then(saved=>{
       if(!active)return;
-      current.current=saved ?? initial;
-      setData(current.current);setPage(current.current.first);
+      current.current={...initial,...saved};
+      setData(current.current);
     }).catch(()=>setError("Não foi possível ler os widgets."));
     return ()=>{active=false;};
   },[]);
-  useEffect(()=>{
-    const panel=root.current;
-    if(!panel)return;
-    let last=0, amount=0, fired=false;
-    function wheel(event:WheelEvent){
-      if(editing || event.ctrlKey || event.metaKey)return;
-      const target=event.target as HTMLElement;
-      if(target.closest("select,.cities,.journal-rail") || (target instanceof HTMLTextAreaElement && target.scrollHeight>target.clientHeight))return;
-      const delta=Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:event.deltaY;
-      if(!delta)return;
-      event.preventDefault();
-      if(event.timeStamp-last>130 || amount*delta<0){amount=0;fired=false;}
-      last=event.timeStamp;
-      amount+=event.deltaMode?Math.sign(delta)*40:delta;
-      if(fired || Math.abs(amount)<36)return;
-      fired=true;
-      direction.current=Math.sign(delta);
-      setPage(index=>(index+Math.sign(delta)+pages.length)%pages.length);
-    }
-    panel.addEventListener("wheel",wheel,{passive:false});
-    return ()=>panel.removeEventListener("wheel",wheel);
-  },[editing]);
   const change:Change=patch=>{
     current.current={...current.current,...patch};
     setData(current.current);
     void aster.saveWidgets(current.current).then(()=>setError(""),()=>setError("Falha ao salvar no computador."));
   };
-  return <section ref={root} aria-label="Widgets" className="widgets" data-frame={data?.framed}>
-    <GlideNav direction={direction}>{pages.map((name,index)=>{
-      const Icon=icons[index];
-      return <button key={name} aria-pressed={!editing && index===page} onClick={()=>{setPage(index);setEditing(false);}}><Icon size={15}/>{name}</button>;
-    })}
-    <button aria-label="Configurar widgets" title="Configurar widgets" aria-pressed={editing} onClick={()=>setEditing(!editing)}><SlidersHorizontal size={16}/></button></GlideNav>
+  if(mode==="home")return <section className="widgets day-home" aria-label="Visão geral" data-frame={data?.framed}>
+    <div className="day-top">
+      <div className="day-tools">
+        <Dateline/>
+        <button title="Acesso rápido" aria-label="Acesso rápido" onClick={quick}><LayoutGrid size={16}/></button>
+        <button title="Recentes" aria-label="Recentes" onClick={()=>open("recent")}><History size={16}/></button>
+        <button title="Favoritos" aria-label="Favoritos" onClick={()=>open("links")}><BookMarked size={15}/></button>
+        <button title="Tarefas" aria-label="Tarefas" onClick={()=>open("tasks")}><ListChecks size={17}/></button>
+        <button title="Notas" aria-label="Notas" onClick={()=>open("notes")}><StickyNote size={16}/></button>
+        <button title="Cidade e notícias" aria-label="Configurar início" onClick={()=>open("dashboard")}><SlidersHorizontal size={15}/></button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {data && <Forecast data={data} edit={()=>open("dashboard")}/>}
+    </div>
+    <div className="day-news">{data && <News source={data.source}/>}</div>
+  </section>;
+  return <section className="widgets standalone" aria-label={mode==="notes"?"Notas":mode==="tasks"?"Tarefas":"Configurar início"}>
     {error && <small role="alert">{error}</small>}
-    {data && <div className="widget-body" key={editing?"settings":page}>
-      {editing ? <Options data={data} change={change} close={()=>{setPage(data.first);setEditing(false);}}/> :
-        page===0 ? <Forecast data={data} edit={()=>setEditing(true)}/> :
-        page===1 ? <News source={data.source}/> :
-        page===2 ? <Tasks data={data} change={change}/> : <Notes data={data} change={change}/>}
-    </div>}
+    {data && (mode==="notes"?<Notes data={data} change={change}/>:mode==="tasks"?<Tasks data={data} change={change}/>:
+      <><h2>Cidade e notícias</h2><Options data={data} change={change} close={()=>open(null)}/></>)}
   </section>;
 }

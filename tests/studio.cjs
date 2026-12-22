@@ -59,6 +59,16 @@ app.once("browser-window-created",(_,win)=>win.webContents.once("did-finish-load
   try {
     await wait(1750);
     win.focus();
+    await wait(1300);
+    await shot("home19");
+    assert(!await run('!!q(".widgets nav") || !!q(".arc-picker")'));
+    await click('[aria-label="Tarefas"]');
+    await check('!!q(".standalone form")');
+    await click(".back-button");
+    await click('[aria-label="Configurar início"]');
+    await check('!!q(".widget-options")');
+    await click(".back-button");
+    await click('[aria-label="Notas"]');
     await shot("diario");
     await click('.journal-rail button:last-child');
     assert.equal(await run("q('.journal textarea').value"),"Ideia anterior");
@@ -70,6 +80,7 @@ app.once("browser-window-created",(_,win)=>win.webContents.once("did-finish-load
     assert.equal(data.notes[0],"Teste");
     assert.equal(data.notes.at(-1),"Ideia anterior");
     assert(data.noteDates[0] && !data.noteDates.at(-1));
+    await click(".back-button");
     await command("codex");
     await check('!!q(".assistant textarea")');
     await click('[aria-label="Novo projeto"]');
@@ -137,7 +148,9 @@ app.once("browser-window-created",(_,win)=>win.webContents.once("did-finish-load
     web.reload();
     await wait(2200);
     win.focus();
+    await click('[aria-label="Notas"]');
     await check('q(".journal textarea")?.value==="Teste"');
+    await click(".back-button");
     await command("codex");
     await check('q(".project-list")?.innerText.includes("Design System")');
     assert.equal(await run('document.querySelectorAll(".file-list input").length'),2);

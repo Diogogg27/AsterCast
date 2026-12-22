@@ -8,7 +8,7 @@ export function Shortcut(){
   useEffect(()=>{
     void window.aster.shortcut().then(current=>{
       setKey(current.key);
-      if(!current.active)setNote("Atalho ocupado. Escolha outra combinação.");
+      if(!current.active)setNote(current.fallback?"Atalho ocupado. Use Ctrl + Shift + Espaço enquanto tentamos novamente.":"Atalho ocupado. Tentando novamente.");
     });
   },[]);
   async function apply(value:string){

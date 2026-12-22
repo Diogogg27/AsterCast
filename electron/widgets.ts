@@ -8,7 +8,20 @@ async function request(url: string) {
   return response;
 }
 
+// The home panel remounts after each search. Share in-flight requests and short-lived results.
+function cacheOne<T>(load:(key:string)=>Promise<T>,ttl:number){
+  let entry:{key:string;until:number;value:Promise<T>}|undefined;
+  return (key:string,refresh:boolean)=>{
+    if(!refresh && entry?.key===key && Date.now()<entry.until)return entry.value;
+    const value=load(key);
+    entry={key,value,until:Date.now()+ttl};
+    value.catch(()=>{if(entry?.value===value)entry=undefined});
+    return value;
+  };
+}
 export function registerWidgets() {
+  const weather=cacheOne(async url=>(await request(url)).json(),900000);
+  const headlines=cacheOne(async url=>(await request(url)).text(),600000);
   const file = path.join(app.getPath("userData"), "widgets.json");
   let pending = Promise.resolve();
   ipcMain.handle("widgets:load", async () => {
@@ -32,15 +45,13 @@ export function registerWidgets() {
       lat: place.latitude, lon: place.longitude
     }));
   });
-  ipcMain.handle("widgets:weather", async (_, lat: number, lon: number) => {
+  ipcMain.handle("widgets:weather", async (_, lat: number, lon: number, refresh=false) => {
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) throw new Error("Cidade inválida");
-    const response = await request("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
-      "&current=temperature_2m,weather_code,apparent_temperature,relative_humidity_2m,wind_speed_10m,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=4&timezone=auto");
-    return response.json();
+    return weather("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
+      "&current=temperature_2m,weather_code,apparent_temperature,relative_humidity_2m,wind_speed_10m,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=4&timezone=auto",refresh);
   });
-  ipcMain.handle("widgets:news", async (_, source) => {
-    const response = await request(source === "g1" ? "https://g1.globo.com/rss/g1/" : "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml");
-    return response.text();
+  ipcMain.handle("widgets:news", async (_, source,refresh=false) => {
+    return headlines(source === "g1" ? "https://g1.globo.com/rss/g1/" : "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml",refresh);
   });
   ipcMain.handle("widgets:article", (_, address: string) => {
     const url = new URL(address);

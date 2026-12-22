@@ -63,8 +63,8 @@ app.on("browser-window-created",(_,win)=>win.webContents.once("did-finish-load",
   try {
     await wait(1600);win.focus();await wait(300);
     const grid=appearance.homeLayout==="grid";
-    if(!grid)await run('q(".widgets nav button").click()');
-    const card=grid?".card-deck .tilt-card":".current-weather";
+    if(grid)await click('[aria-label="Acesso rápido"]');
+    const card=grid?".card-deck .tilt-card":".forecast .day";
     await check('!!q("'+card+'")');
     const pin=await point("[data-action=pin]");
     await move("[data-action=lock]");

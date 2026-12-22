@@ -43,8 +43,8 @@ declare global {
       loadWidgets(): Promise<import("./features/Widgets").WidgetData | null>;
       saveWidgets(data: import("./features/Widgets").WidgetData): Promise<void>;
       cities(name: string): Promise<import("./features/Widgets").City[]>;
-      weather(lat: number, lon: number): Promise<import("./features/Widgets").Weather>;
-      news(source: string): Promise<string>;
+      weather(lat: number, lon: number, refresh?:boolean): Promise<import("./features/Widgets").Weather>;
+      news(source: string, refresh?:boolean): Promise<string>;
       article(address: string): Promise<void>;
       linkIcons(urls:string[]):Promise<Record<string,string>>;
       pickLinks():Promise<{name:string;content:string}[]>;
@@ -81,7 +81,7 @@ declare global {
       getApplications(refresh?: boolean): Promise<ApplicationEntry[]>;
       openApplication(id: string): Promise<void>;
       getSettings(): Promise<AppSettings>;
-      shortcut():Promise<{key:string;active:boolean}>;
+      shortcut():Promise<{key:string;active:boolean;fallback?:string}>;
       setShortcut(key:string):Promise<boolean>;
       saveSettings(settings: AppSettings): Promise<AppSettings>;
     };

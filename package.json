@@ -1,6 +1,6 @@
 {
   "name": "astercast-command-center",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "private": true,
   "author": "DS Creative",
   "description": "AsterCast: central de comandos pessoal e extensível para Windows.",

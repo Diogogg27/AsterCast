@@ -18,7 +18,8 @@ fs.writeFileSync(path.join(temp, "local-cards.json"), JSON.stringify([
   {id: "local:test", title: "Pasta de ilustrações", path: temp, folder: true}
 ]));
 clipboard.readText = async () => "";
-globalShortcut.register = () => false;
+let showPalette;
+globalShortcut.register = (_,fn) => {showPalette=fn;return true};
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 setTimeout(() => { console.error("Test timed out"); app.exit(1); }, 65000);
 
@@ -42,7 +43,7 @@ app.once("browser-window-created", (_, win) => win.webContents.once("did-finish-
     await web.insertText(text);
     await wait(130);
   };
-  const home = '!!document.querySelector(".launcher[data-layout=' + appearance.homeLayout + ']") && !document.querySelector(".command-search") && document.activeElement === ' + input;
+  const home = '!!document.querySelector(".day-home") && !document.querySelector(".command-search") && document.activeElement === ' + input;
   try {
     await wait(2500);
     await check(home);
@@ -93,7 +94,7 @@ app.once("browser-window-created", (_, win) => win.webContents.once("did-finish-
     await check('!!document.querySelector(".drive-scope")');
     await key("Escape");
     await check(home);
-    await run('document.querySelector(".command-toggle").click()');
+    await run('document.querySelector(".home-go").click()');
     await check('!!document.querySelector(".command-search")');
     const mouse = async selector => {
       const point = await run('(() => {const rect = document.querySelector(' + JSON.stringify(selector) + ').getBoundingClientRect(); return {x: Math.round(rect.x+16), y: Math.round(rect.y+12)}})()');
@@ -102,7 +103,10 @@ app.once("browser-window-created", (_, win) => win.webContents.once("did-finish-
       for (const type of ["mouseDown", "mouseUp"]) web.sendInputEvent({type, ...point, button:"left", clickCount:1});
       await wait(250);
     };
-    await mouse("#command-1 .command");
+    const apps = '.command:has(span[title="Abrir aplicativo"])';
+    await run('document.querySelector('+JSON.stringify(apps)+').scrollIntoView({block:"center"})');
+    await wait(150);
+    await mouse(apps);
     await check('!!document.querySelector(".applications-results")');
     await key("Escape");
     await check('!!document.querySelector(".command-search")');
@@ -112,7 +116,7 @@ app.once("browser-window-created", (_, win) => win.webContents.once("did-finish-
     await check(current + '.textContent === "Tradutor"');
     win.hide();
     await wait(200);
-    win.show();
+    showPalette();
     await check(home);
     console.log("passed", appearance.homeLayout);
     app.exit(0);

@@ -1,5 +1,5 @@
 export type CommandCategory = "IA" | "Produtividade" | "Sistema" | "Aplicativo" | "Arquivo" | "Cálculo";
-export type CommandView = "applications" | "clipboard" | "snippets" | "settings" | "translate" | "links" | "profile" | "recent" | "codex" | "gemini";
+export type CommandView = "applications" | "clipboard" | "snippets" | "settings" | "translate" | "links" | "profile" | "recent" | "codex" | "gemini" | "tasks" | "notes" | "dashboard";
 
 export type CommandContext = {
   openView: (view: CommandView) => void;
