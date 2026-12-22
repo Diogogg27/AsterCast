@@ -1,0 +1,51 @@
+/* Shared material. Preserve the selected geometry, opacity and 3D transforms. */
+main.palette[data-finish=glass]{
+  --reflection:calc(var(--glass-light) * var(--card-opacity-number));
+  --glass-hue:color-mix(in srgb,#4b4ba0 56%,var(--app-accent));
+  --frost:color-mix(in srgb,var(--tile) 46%,transparent);
+  --glint:color-mix(in srgb,white calc(var(--reflection)*.17),transparent);
+  --dust:color-mix(in srgb,var(--app-text) calc(var(--reflection)*.065),transparent);
+  --glass-edge:color-mix(in srgb,white calc(var(--reflection)*.36),transparent);
+  &[data-card-border=none]{--glass-edge:transparent}
+  &[data-card-border=accent]{--glass-edge:var(--tile-border)}
+  & :is(.forecast .day,.forecast .now,.news-cards .headline,.favorite-card,.launch-row,
+    .recent-list button,.demo-cards>div,.saved-row,.results>button.clipboard-entry,
+    .journal-rail button,.journal-main,.widget-line.task,.project-list>button,.file-list>div,
+    .assistant-input,.assistant-sources>button,.translation-fields textarea,.link-preview,.import-preview,
+    .signal-preview,.orb-preview,.snippet-form,.card-preview>div){
+    --wash:transparent;
+    background-color:color-mix(in srgb,var(--frost) var(--card-alpha),transparent);
+    background-image:
+      linear-gradient(120deg,var(--glint),transparent 35%,var(--wash)),
+      radial-gradient(ellipse 80% 135% at 95% 130%,color-mix(in srgb,var(--glass-hue) calc(var(--reflection)*.34),transparent),transparent),
+      radial-gradient(circle at 4px 4px,var(--dust) .65px,transparent .9px),
+      linear-gradient(0deg,color-mix(in srgb,black calc(var(--reflection)*.32),transparent),transparent 55%);
+    background-size:auto,auto,8px 8px,auto;
+    border:1px solid var(--tile-border,var(--line));
+    border-top-color:var(--glass-edge);
+    border-radius:var(--corner);
+    box-shadow:inset 1px 0 var(--glass-edge),var(--bevel,0 0 transparent),var(--tile-shadow,0 0 transparent);
+    backdrop-filter:blur(calc(var(--card-opacity-number) * 12px));
+    transition:background-color .3s cubic-bezier(.4,0,.2,1),border-color .15s ease,box-shadow .3s,transform .3s cubic-bezier(.4,0,.2,1);
+    &:is(:hover,:focus-visible,:focus-within,.current,.selected,[aria-pressed=true],:has(.selected)){
+      --wash:color-mix(in srgb,#8f47ae calc(var(--reflection)*.25),transparent);
+      background-color:color-mix(in srgb,var(--glass-hue) calc(var(--card-alpha)*.24),transparent);
+      border-color:var(--active-border,var(--glass-edge));
+    }
+  }
+  & :is(.journal-main,.link-preview,.snippet-form,.import-preview,.signal-preview){border-radius:min(var(--corner),24px)}
+  .forecast :is(.day,.now){backdrop-filter:blur(calc(var(--card-opacity-number) * 3px))}
+  .forecast .now{padding-inline:12px;gap:10px;border-radius:min(var(--corner),22px)}
+  .forecast .day{border-radius:min(var(--corner),22px)}
+  .weather-zone .place{top:5px;left:10px;z-index:1}
+  .day-home .forecast{gap:8px}
+  .day-news .news-cards{gap:5px}
+  .day-news .headline{--dust:color-mix(in srgb,var(--app-text) calc(var(--reflection)*.035),transparent);height:40px;padding:0 10px;grid-template-columns:minmax(0,1fr) 133px;gap:8px;box-shadow:inset 0 1px var(--glass-edge)}
+  .day-news .headline .byline{gap:6px}
+  .forecast .weekday{letter-spacing:.16em}
+  .widget-line.task,.saved-row,.journal-rail button,.project-list>button,.file-list>div{margin-bottom:4px}
+  .widget-line.task,.saved-row{padding-inline:8px}
+  .journal-main,.assistant-input,.translation-fields textarea{border-radius:min(var(--corner),16px)}
+  .day-home .place button:focus-visible{outline:1px solid var(--ink)}
+  @media(prefers-reduced-motion:reduce){& *{transition:none!important}}
+}

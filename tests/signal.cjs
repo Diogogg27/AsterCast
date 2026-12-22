@@ -11,7 +11,7 @@ clipboard.readText=async()=>"";
 const catalog=require("../dist-electron/catalog.js");
 catalog.desktopApps=catalog.storeApps=async()=>[];
 const mode=process.env.FIELD || "aurora";
-const appearance={theme:"ink",surface:"#070809",accent:"#6499c8",family:"Zekton",font:"local",muted:true,colorFlow:Number(process.env.FLOW||0),signal:mode,motion:process.env.STATIC?"off":"subtle"};
+const appearance={...(process.env.SQUARE?{cardBorder:"none",corners:"square",cardDepth:"tilt",cardShadow:"deep",cardStyle:"tint"}:{}),theme:"ink",surface:"#070809",accent:"#6499c8",family:"Zekton",font:"local",muted:true,colorFlow:Number(process.env.FLOW||0),signal:mode,motion:process.env.STATIC?"off":"subtle"};
 fs.writeFileSync(path.join(tmp,"settings.json"),JSON.stringify({appearance}));
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 setTimeout(()=>app.exit(1),30000);
@@ -36,6 +36,7 @@ app.once("browser-window-created",(_,win)=>win.webContents.once("did-finish-load
     if(mode==="off")assert(await run('!q(".signal-field")'));
     await shot("signal-"+mode+(process.env.FLOW?"-flow":""));
     console.log(await run('[q("main").dataset.signal,getComputedStyle(q(".home-go")).backgroundColor,q("main").offsetWidth,q("main").offsetHeight]'));
+    assert(await run('q("main").dataset.finish==="glass"'));
     await web.insertText("teste");
     await check('q("main").dataset.landing==="false"');
     assert.equal(await run('!!q("main > .signal-field")'), mode!=="off");
@@ -51,6 +52,10 @@ app.once("browser-window-created",(_,win)=>win.webContents.once("did-finish-load
       await run('[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="Só início").click()');
       await check('!q("main > .signal-field")');
     }
+    await run('[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="Cards").click()');
+    await check(`!!q('[aria-label="Acabamento"]')`);
+    await run('[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="Clássico").click()');
+    await check('q("main").dataset.finish==="classic"');
     app.exit(0);
   } catch(error){console.error(error);app.exit(1);}
 }));

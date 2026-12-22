@@ -8,6 +8,7 @@ export const choices = {
   cardBorder: { none: "Sem", thin: "Fina", accent: "Destaque" },
   cardShadow: { none: "Sem", soft: "Suave", deep: "Forte", halo: "Halo" },
   cardDepth: { flat: "Plano", raised: "Alto-relevo", inset: "Rebaixo", tilt: "3D" },
+  finish: { glass:"Vidro", classic:"Clássico" },
   cardStyle: { solid: "Sólido", outline: "Vazado", tint: "Tonalizado" },
   rowCount: { four: "4", five: "5", six: "6" },
   cardWidth: { wide: "2", normal: "3", narrow: "4" },
@@ -33,7 +34,7 @@ export const choices = {
 
 export const visibility = { icons: "Ícones", categories: "Categorias", hints: "Atalhos" };
 export const events = { opening: "Abrir paleta", navigation: "Navegar", action: "Executar" };
-export const ranges = { signalSpeed:[20,180], signalTabs:[0,100], signalPower:[0,100], footerOrbSize:[20,44], footerOrbOpacity:[10,100], arcSize:[13,22], arcSpacing:[116,160], arcCurve:[0,100], arcFade:[0,80], edgePower: [0,100], cardLight: [0,100], tiltStrength: [0,100], tiltGlare: [0,100], colorFlow: [0, 65], cardOpacity: [0, 100], metalStrength: [0, 100], metalGlow: [0, 100], orbSpeed: [25, 200], beamStrength: [0, 100], zoom: [100, 300], tileScale: [25, 300], opacity: [45, 100], strength: [0, 60], volume: [0, 100], speed: [1, 10] } as const;
+export const ranges = { glassLight:[0,100], signalSpeed:[20,180], signalTabs:[0,100], signalPower:[0,100], footerOrbSize:[20,44], footerOrbOpacity:[10,100], arcSize:[13,22], arcSpacing:[116,160], arcCurve:[0,100], arcFade:[0,80], edgePower: [0,100], cardLight: [0,100], tiltStrength: [0,100], tiltGlare: [0,100], colorFlow: [0, 65], cardOpacity: [0, 100], metalStrength: [0, 100], metalGlow: [0, 100], orbSpeed: [25, 200], beamStrength: [0, 100], zoom: [100, 300], tileScale: [25, 300], opacity: [45, 100], strength: [0, 60], volume: [0, 100], speed: [1, 10] } as const;
 export type Appearance = {
   [Key in keyof typeof choices]: keyof typeof choices[Key]
 } & Record<keyof typeof visibility, boolean> & Record<keyof typeof ranges, number> & Record<keyof typeof events, string> & { footerOrb:boolean; hiddenCards:string[]; edgeColor:string; cardColor:string; accent: string; surface: string; family: string; muted: boolean; locked: boolean; favorites: string[] };
@@ -41,6 +42,7 @@ export type Appearance = {
 export const defaults: Appearance = {
   arcSize:17, arcSpacing:136, arcCurve:70, arcFade:42,
   hiddenCards:[], edgeColor:"", cardColor:"", edgePower:75, cardLight:0, tiltStrength:65, tiltGlare:32,
+  finish:"glass", glassLight:65,
   signal: "aurora", signalPower: 80, signalSpeed:100, signalTabs:50, signalScope:"all", signalPosition:"bottom",
   colorFlow: 36,
   cardBorder: "thin", cardShadow: "none", cardDepth: "flat", cardOpacity: 100,

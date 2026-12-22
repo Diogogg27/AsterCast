@@ -46,6 +46,7 @@ import "./features/dashboard.css";
 import "@fontsource-variable/inter/index.css";
 import { SignalField } from "./features/SignalField";
 import "./features/signal.css";
+import "./features/calibration.css";
 
 const BorderBeam = lazy(() => import("border-beam"));
 const shortTitles: Record<string, string> = {
@@ -386,6 +387,8 @@ function App() {
     "--line-tint":look.edgeColor || "var(--app-border)",
     "--light-level":look.cardLight+"%",
     "--local-font": CSS.escape(look.family),
+    "--card-opacity-number":look.cardOpacity/100,
+    "--glass-light":look.glassLight+"%",
     "--card-alpha": look.cardOpacity + "%",
     "--opacity": look.opacity + "%",
     "--zoom-inset": (100 - look.zoom) / 2 + "%",
@@ -397,7 +400,7 @@ function App() {
   return (
     <>
     <main data-signal={look.signal} data-signal-position={look.signalPosition} data-landing={landing} data-icon-metal={metalOn} data-depth={look.cardDepth} data-card-shadow={look.cardShadow} data-card-border={look.cardBorder}
-      data-card={look.cardStyle} data-corners={look.corners} data-locked={look.locked} className="palette" style={appearanceStyle} data-border={look.border} data-shadow={look.shadow} data-fit={look.fit} data-theme={look.theme} data-font={look.font} data-texture={look.texture}
+      data-finish={look.finish} data-card={look.cardStyle} data-corners={look.corners} data-locked={look.locked} className="palette" style={appearanceStyle} data-border={look.border} data-shadow={look.shadow} data-fit={look.fit} data-theme={look.theme} data-font={look.font} data-texture={look.texture}
       data-motion={look.motion} data-density={look.density} data-size={look.size} data-weight={look.weight}>
       {(landing || look.signalScope==="all") && look.signal !== "off" && look.signalPower > 0 &&
         <SignalField speed={look.signalSpeed} animate={enabled && (landing || look.signalTabs>0)} mode={look.signal} accent={colors["--app-accent"]} />}

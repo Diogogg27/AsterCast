@@ -19,7 +19,7 @@ import { choices, defaults, visibility, ranges, events, type Appearance } from "
 
 const labels = {
   cardDepth: "Profundidade", cardShadow: "Sombra", cardBorder: "Borda",
-  homeLayout: "Acesso rápido", recentLayout: "Recentes", corners: "Cantos", rowCount: "Por fileira", cardWidth: "Colunas da grade", cardStyle: "Fundo",
+  finish:"Acabamento", homeLayout: "Acesso rápido", recentLayout: "Recentes", corners: "Cantos", rowCount: "Por fileira", cardWidth: "Colunas da grade", cardStyle: "Fundo",
   signal: "Signal Field", signalScope:"Exibir em", signalPosition:"Posição nas abas", metal: "Metal", metalBend: "Reação ao cursor", orb: "Estilo", indicator: "Indicador", beamSize: "Estilo", beamColor: "Paleta", beamTheme: "Contraste",
   theme: "Tema", font: "Fonte", weight: "Peso", size: "Tamanho", density: "Espaçamento",
   texture: "Textura", motion: "Movimento", shadow: "Sombra", border: "Borda", fit: "Imagem"
@@ -146,6 +146,8 @@ export function AppearancePanel({ local,setLocal,apps,value, update, sounds, set
             </div>;
           })}
         </details>
+        {choice("finish")}
+        {value.finish==="glass" && slider("glassLight","Reflexo do vidro")}
         {choice("cardStyle")}{choice("corners")}{choice("cardBorder")}{choice("cardDepth")}{choice("cardShadow")}
         {value.cardDepth === "tilt" && <>
           {slider("tiltStrength", "Inclinação 3D")}{slider("tiltGlare", "Reflexo do cursor")}
@@ -158,7 +160,7 @@ export function AppearancePanel({ local,setLocal,apps,value, update, sounds, set
           <TiltCard><TiltCardItem depth={36}><TextQuote size={16}/></TiltCardItem><TiltCardItem depth={14}>Snippets</TiltCardItem></TiltCard>
         </div>
         <button className="reset" onClick={() => update({
-          tiltStrength:defaults.tiltStrength,tiltGlare:defaults.tiltGlare,cardColor:"",cardLight:0,cardStyle: defaults.cardStyle, corners: defaults.corners, cardDepth: defaults.cardDepth,
+          finish:defaults.finish,glassLight:defaults.glassLight,tiltStrength:defaults.tiltStrength,tiltGlare:defaults.tiltGlare,cardColor:"",cardLight:0,cardStyle: defaults.cardStyle, corners: defaults.corners, cardDepth: defaults.cardDepth,
           cardShadow: defaults.cardShadow, cardBorder: defaults.cardBorder, cardOpacity: defaults.cardOpacity
         })}><RotateCcw size={14}/> Restaurar cards</button>
       </> : tab === "Cores" ? <Colors value={value} update={update} /> :
