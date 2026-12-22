@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld("aster", {
   searchFiles: (query: string,drive:string) => ipcRenderer.invoke("files:search", query,drive),
   revealFile: (file: string) => ipcRenderer.invoke("files:reveal", file),
   recents: () => ipcRenderer.invoke("recent:list"),
+  revealRecent:(id:string,doc?:string)=>ipcRenderer.invoke("recent:reveal",id,doc),
   openRecent: (file: string) => ipcRenderer.invoke("recent:open", file),
   openCloud: (provider: string) => provider === "local" ? ipcRenderer.invoke("cloud:local") : ipcRenderer.invoke("cloud:open", provider),
   loadWidgets: () => ipcRenderer.invoke("widgets:load"),

@@ -1,3 +1,4 @@
+import {Progressive} from "./components/ui/infinite-scroll";
 import { AssistantPanel, useAssistant } from "./features/ai/AssistantPanel";
 import { Bot, ArrowRight, ListChecks, StickyNote } from "lucide-react";
 import { TiltCard, TiltCardItem } from "./components/spectrumui/tilt-card";
@@ -471,17 +472,17 @@ function App() {
         <section className="results applications-results" aria-label="Aplicativos do Windows">
           <div className="panel-heading"><span>Aplicativos · {applications.length}</span><RefreshButton appearance={look} enabled={enabled} onRefresh={() => refreshApplications(true)} /></div>
           <input className="panel-search" value={applicationQuery} onKeyDown={e=>{if(e.key==="Enter" && filteredApplications.length)void openApplication(filteredApplications[0].id);}} onChange={(event) => setApplicationQuery(event.target.value)} placeholder="Pesquisar aplicativos..." autoFocus />
-          {filteredApplications.map((application) => <button className="clipboard-entry" key={application.id} onClick={() => void openApplication(application.id)}>{application.icon?<img src={application.icon} width={28} height={28} alt=""/>:<AppWindow size={28}/>}<span><strong>{application.name}</strong></span></button>)}
+          <Progressive items={filteredApplications} key={applicationQuery}>{application => <button className="clipboard-entry" key={application.id} onClick={() => void openApplication(application.id)}>{application.icon?<img src={application.icon} width={28} height={28} alt=""/>:<AppWindow size={28}/>}<span><strong>{application.name}</strong></span></button>}</Progressive>
           {!filteredApplications.length && <p className="empty">{loadingApps?"Consultando aplicativos…":"Nenhum aplicativo encontrado."}</p>}
         </section>
       ) : view === "clipboard" ? (
         <section className="results clipboard-results" aria-label="Histórico da área de transferência">
           <div className="panel-heading"><span>Histórico da área de transferência</span><RefreshButton appearance={look} enabled={enabled} onRefresh={refreshClipboardHistory} /></div>
-          {clipboardHistory.map((entry, index) => <div className="saved-row" key={entry.id}>
+          <Progressive items={clipboardHistory}>{(entry, index) => <div className="saved-row" key={entry.id}>
             <CopyButton enabled={enabled} copy={() => copyClipboardEntry(entry.text)}>{entry.text}</CopyButton>
             <DeleteButton label={"item " + (index + 1)} enabled={enabled} remove={() => window.aster.deleteEntry(entry.id)}
               finish={() => setClipboardHistory(items => items.filter(item => item.id !== entry.id))} />
-          </div>)}
+          </div>}</Progressive>
           {!clipboardHistory.length && <p className="empty">Ainda não há itens salvos.</p>}
         </section>
       ) : view === "snippets" ? (

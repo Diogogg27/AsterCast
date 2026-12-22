@@ -24,7 +24,7 @@ export function Pager({ data, go, title }: { data: ReturnType<typeof paging>; go
     slide(panel.querySelector(".card-deck"),step,panel.dataset.layout==="vertical");
 
     function wheel(event: WheelEvent) {
-      if (event.target instanceof Element && event.target.closest(".widgets")) return;
+      if (event.target instanceof Element && event.target.closest(".widgets,.recent-detail")) return;
       if (event.ctrlKey || event.metaKey || data.pages < 2) return;
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
       if (!delta) return;

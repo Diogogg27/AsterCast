@@ -2,7 +2,7 @@
 
 Central de comandos para Windows x64 criada pela DS Creative. Pressione **Alt + Espaço** para localizar um aplicativo, abrir uma pasta, consultar um documento ou guardar uma ideia sem sair do teclado.
 
-[**Baixar AsterCast 0.1.22 para Windows**](https://github.com/Diogogg27/AsterCast/releases/download/v0.1.22/AsterCast-Setup-0.1.22.exe) · [Última versão e SHA-256](https://github.com/Diogogg27/AsterCast/releases/latest) · [Relatar problema](https://github.com/Diogogg27/AsterCast/issues)
+[**Baixar AsterCast 0.1.23 para Windows**](https://github.com/Diogogg27/AsterCast/releases/download/v0.1.23/AsterCast-Setup-0.1.23.exe) · [Última versão e SHA-256](https://github.com/Diogogg27/AsterCast/releases/latest) · [Relatar problema](https://github.com/Diogogg27/AsterCast/issues)
 
 ![Tela inicial com busca, previsão e manchetes](docs/inicio.png)
 
@@ -10,9 +10,15 @@ Central de comandos para Windows x64 criada pela DS Creative. Pressione **Alt + 
 
 **Cards de vidro** combinam reflexos, textura de pontos e desfoque. Em **Aparência → Cards**, ajuste o reflexo ou selecione **Clássico** para recuperar o acabamento anterior. As opções de cantos, opacidade, borda e sombra continuam disponíveis.
 
+**Recentes** mostra detalhes e ações do card em destaque. Passe o mouse ou use Tab. Para pastas, a aba Arquivos lista os itens do histórico local do Windows. Clique em um arquivo para localizá-lo no Explorador. O painel usa [Tree Nav do Spectrum UI](https://www.spectrumhq.in/docs/tree-nav).
+
+![Painel de arquivos relacionados com dados de exemplo](docs/recentes.png)
+
+**Rolagem contínua** mostra mais manchetes do dia, aplicativos, itens da área de transferência e arquivos recentes em blocos. As setas de notícias continuam disponíveis.
+
 ## Primeiros passos
 
-1. Baixe o instalador x64 e o arquivo SHA256SUMS.txt na página da versão. No PowerShell, execute `Get-FileHash .\AsterCast-Setup-0.1.22.exe` e compare o resultado. O instalador beta não tem assinatura digital.
+1. Baixe o instalador x64 e o arquivo SHA256SUMS.txt na página da versão. No PowerShell, execute `Get-FileHash .\AsterCast-Setup-0.1.23.exe` e compare o resultado. O instalador beta não tem assinatura digital.
 2. Instale para seu usuário e abra pelo menu Iniciar. Clique no ícone da bandeja se a janela estiver oculta. Alt + Espaço traz a janela para frente e foca a busca. Se outro app ocupar o atalho, confira na bandeja se Ctrl + Shift + Espaço está disponível enquanto o AsterCast tenta recuperar a combinação original.
 3. Digite o nome da ferramenta. Use ↑ e ↓ para navegar, Enter para executar e Esc para voltar. Use o ícone de pasta para pesquisar arquivos no computador ou Ctrl + K para listar comandos.
 4. O histórico da área de transferência começa desligado. Para ativá-lo, abra o menu do ícone da bandeja. Ele guarda até 50 textos, inclusive informações sensíveis que você copiar. Desligar a captura preserva registros anteriores. Exclua-os no histórico quando necessário.

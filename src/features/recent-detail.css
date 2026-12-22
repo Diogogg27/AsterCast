@@ -1,0 +1,37 @@
+.palette .recent:has(.recent-detail){padding:10px 18px;grid-template-rows:auto auto minmax(0,1fr) 132px;gap:6px}
+.palette .recent[data-layout=horizontal]:has(.recent-detail){grid-template-rows:auto auto 55px minmax(0,1fr)}
+.palette .recent:not([data-layout=list]) .recent-list{gap:5px;padding:2px 4px 4px}
+.palette .recent .recent-list button{min-height:0;padding:4px 10px;overflow:hidden}
+.palette .recent-list button[aria-current=true]{outline:1px solid var(--app-accent);outline-offset:-1px;color:var(--ink,var(--app-accent))}
+.palette .recent:not([data-layout=list]) .recent-list small{display:none}
+.palette .recent[data-layout=grid] .recent-list button{display:flex;font-size:13px;gap:6px}
+.palette .recent[data-layout=grid] .recent-list span:last-child{display:none}
+.recent-detail{display:grid;grid-template-columns:145px minmax(0,1fr);gap:14px;padding:10px 14px;border:1px solid var(--line);border-radius:min(16px,var(--corner));min-height:0;align-items:start}
+[data-finish=glass] .recent-detail{background:linear-gradient(135deg,#ffffff0e,transparent 50%,#4b4ba019);backdrop-filter:blur(8px)}
+.recent-tree{position:relative;list-style:none;margin:0;padding:0 0 0 22px}
+.recent-tree>span,.recent-tree>span>span{position:absolute;top:0;pointer-events:none}
+.recent-tree>span:first-child{left:0}
+.recent-tree>span:first-child>span{width:1px;background:var(--line);transform-origin:top}
+.recent-tree>span:first-child>span:nth-child(2){width:4px;height:4px;border-radius:50%}
+.recent-tree>span:first-child>span:nth-child(n+3){background:var(--app-accent)}
+.recent-tree>span:first-child>span:last-child{transform-origin:center;box-shadow:0 0 8px var(--app-accent)}
+.recent-tree>span:nth-child(2){left:22px;right:0;background:var(--line);border-radius:6px}
+.recent-tree li{position:relative;margin:0 0 3px}
+.recent-tree a{display:flex;align-items:center;justify-content:space-between;color:var(--secondary);text-decoration:none;font-size:13px;height:32px;padding:0 10px}
+.recent-tree a[aria-current],.recent-tree a:hover{color:var(--app-text)}
+.recent-tree a span+span{color:var(--ink,var(--app-accent));font-size:11px}
+.related-body{height:100%;min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px;padding:3px 0 0 16px;border-left:1px solid var(--line);overflow:auto;scrollbar-width:thin}
+.related-body strong,.related-files span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-weight:500;flex-shrink:0}
+.related-files{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.palette .related-files button{width:100%;height:27px;padding:2px 6px;border:0;border-radius:4px;text-align:left;font-size:13px}
+.related-files span{flex:1}
+.palette .related-files button:hover,.palette .related-files button:focus-visible{background:var(--line)}
+.related-files svg{color:var(--app-accent)}
+.related-actions{display:flex;gap:8px;flex-wrap:wrap}
+.related-actions button{padding:7px;border:1px solid var(--line);gap:6px;font-size:13px}
+.related-path{overflow-wrap:anywhere;user-select:text}
+.more-items{display:grid;place-items:center;min-height:18px;flex:none;color:var(--app-accent)}
+@media(prefers-reduced-motion:no-preference){.palette:not([data-motion=off]) .more-items svg{animation:more-spin 1s linear infinite}}
+@keyframes more-spin{to{transform:rotate(360deg)}}
+.palette .day-news .news-cards{height:130px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;overscroll-behavior:contain}
+.palette .day-news .headline{flex:none;width:100%}

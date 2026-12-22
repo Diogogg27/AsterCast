@@ -37,7 +37,8 @@ declare global {
       cancelFiles():void;
       searchFiles(query: string,drive:string): Promise<{name: string; path: string}[]>;
       revealFile(file: string): Promise<void>;
-      recents(): Promise<{path:string; name:string; kind:"folder" | "app"; icon?:string; time:number; source:string; pid?:number}[]>;
+      revealRecent(id:string,doc?:string):Promise<void>;
+      recents(): Promise<{location?:string;files?:{name:string;path:string;time:number}[];path:string; name:string; kind:"folder" | "app"; icon?:string; time:number; source:string; pid?:number}[]>;
       openRecent(file: string): Promise<void>;
       openCloud(provider: "google" | "microsoft" | "local"): Promise<void>;
       loadWidgets(): Promise<import("./features/Widgets").WidgetData | null>;

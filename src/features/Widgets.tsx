@@ -1,3 +1,4 @@
+import InfiniteScroll from "../components/ui/infinite-scroll";
 import { TiltCard, TiltCardItem } from "../components/spectrumui/tilt-card";
 import type { CommandView } from "../core/command";
 import { useEffect, useRef, useState } from "react";
@@ -72,11 +73,23 @@ function News({source}: {source:string}) {
   const [items,setItems] = useState<{title:string; link:string; date:number; publisher:string}[]>([]);
   const [status,setStatus] = useState("Buscando notícias…");
   const [offset,setOffset] = useState(0);
+  const [limit,setLimit]=useState(6);
+  const list=useRef<HTMLDivElement>(null);
+  function jump(to:number){
+    const index=Math.max(0,Math.min(items.length-3,to));
+    setLimit(current=>Math.max(current,index+6));
+    requestAnimationFrame(()=>{
+      const node=list.current;
+      if(!node)return;
+      const row=node.children[index] as HTMLElement;
+      if(row)node.scrollTop+=row.getBoundingClientRect().top-node.getBoundingClientRect().top;
+    });
+  }
   const [tick,setTick] = useState(0);
   useEffect(()=>{
     let active=true;
     setStatus("Buscando notícias…");
-    setOffset(0);
+    setOffset(0);setLimit(6);
     void aster.news(source,tick>0).then(xml=>{
       const document = new DOMParser().parseFromString(xml,"application/xml");
       const articles = Array.from(document.querySelectorAll("item")).map(item=>({
@@ -86,7 +99,7 @@ function News({source}: {source:string}) {
         date:Date.parse(item.querySelector("pubDate")?.textContent ?? "")
       })).filter(item=>item.title && item.link && new Date(item.date).toDateString() === new Date().toDateString())
         .sort((left,right)=>right.date-left.date);
-      if(active){setItems(articles);setOffset(0);setStatus(articles.length ? "" : "Nenhuma notícia de hoje disponível.");}
+      if(active){setItems([...new Map(articles.map(article=>[article.link,article])).values()]);setOffset(0);setStatus(articles.length ? "" : "Nenhuma notícia de hoje disponível.");}
     }).catch(()=>{if(active)setStatus("Não foi possível atualizar as notícias.");});
     const timer=setTimeout(()=>setTick(current=>current+1),600000);
     return ()=>{active=false;clearTimeout(timer);};
@@ -95,14 +108,18 @@ function News({source}: {source:string}) {
     <div className="widget-line"><strong>Notícias de hoje</strong>
       <small>{items.length>0 && !status ? (offset+1)+"–"+Math.min(items.length,offset+3)+" de "+items.length : source==="g1"?"g1":"Agência Brasil"}</small>
       <button aria-label="Atualizar notícias" onClick={()=>setTick(tick+1)}><RefreshCw size={14}/></button>
-      <button aria-label="Manchetes anteriores" disabled={!offset} onClick={()=>setOffset(offset-3)}><ChevronLeft size={16}/></button>
-      <button aria-label="Outras manchetes" disabled={offset+3>=items.length} onClick={()=>setOffset(offset+3)}><ChevronRight size={16}/></button>
+      <button aria-label="Manchetes anteriores" disabled={!offset} onClick={()=>jump(offset-3)}><ChevronLeft size={16}/></button>
+      <button aria-label="Outras manchetes" disabled={offset+3>=items.length} onClick={()=>jump(offset+3)}><ChevronRight size={16}/></button>
     </div>
-    {status ? <p role="status">{status}</p> : <div className="news-cards">{items.slice(offset,offset+3).map(item=>
+    {status ? <p role="status">{status}</p> : <div className="news-cards" ref={list} onScroll={event=>{
+      const node=event.currentTarget;
+      const stride=node.children[1]?node.children[1].getBoundingClientRect().top-node.children[0].getBoundingClientRect().top:0;
+      if(stride>0)setOffset(Math.max(0,Math.min(items.length-3,Math.round(node.scrollTop/stride))));
+    }}>{items.slice(0,limit).map(item=>
       <TiltCard as="button" className="headline" key={item.link} title={item.title} onClick={()=>void aster.article(item.link).catch(()=>setStatus("Link indisponível."))}>
         <TiltCardItem depth={24} className="byline"><strong title={item.publisher}>{item.publisher}</strong><small>{new Date(item.date).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</small><ArrowUpRight size={14}/></TiltCardItem>
         <TiltCardItem depth={10} className="story-title">{item.title}</TiltCardItem>
-      </TiltCard>)}</div>}
+      </TiltCard>)}<InfiniteScroll hasMore={limit<items.length} isLoading={false} next={()=>setLimit(limit+6)}/></div>}
   </>;
 }
 
