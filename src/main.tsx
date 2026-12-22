@@ -43,6 +43,9 @@ import { launcherCommands } from "./features";
 import "./styles.css";
 import "./features/layout.css";
 import "./features/dashboard.css";
+import "@fontsource-variable/inter/index.css";
+import { SignalField } from "./features/SignalField";
+import "./features/signal.css";
 
 const BorderBeam = lazy(() => import("border-beam"));
 const shortTitles: Record<string, string> = {
@@ -373,6 +376,8 @@ function App() {
     "--icon-halo": (look.metalGlow / 100 * look.metalStrength / 100),
     "--icon-power": look.metalStrength / 100,
     ...colors,
+    "--signal-power":look.signalPower/100,
+    "--signal-tabs":look.signalTabs/100,
     "--edge":look.edgeColor || "var(--accent-base)",
     "--power":look.edgePower/100,
     "--tilt-strength": look.tiltStrength / 100,
@@ -391,9 +396,11 @@ function App() {
   } as CSSProperties;
   return (
     <>
-    <main data-landing={landing} data-icon-metal={metalOn} data-depth={look.cardDepth} data-card-shadow={look.cardShadow} data-card-border={look.cardBorder}
+    <main data-signal={look.signal} data-signal-position={look.signalPosition} data-landing={landing} data-icon-metal={metalOn} data-depth={look.cardDepth} data-card-shadow={look.cardShadow} data-card-border={look.cardBorder}
       data-card={look.cardStyle} data-corners={look.corners} data-locked={look.locked} className="palette" style={appearanceStyle} data-border={look.border} data-shadow={look.shadow} data-fit={look.fit} data-theme={look.theme} data-font={look.font} data-texture={look.texture}
       data-motion={look.motion} data-density={look.density} data-size={look.size} data-weight={look.weight}>
+      {(landing || look.signalScope==="all") && look.signal !== "off" && look.signalPower > 0 &&
+        <SignalField speed={look.signalSpeed} animate={enabled && (landing || look.signalTabs>0)} mode={look.signal} accent={colors["--app-accent"]} />}
       {enabled && look.colorFlow > 0 && <iframe className="colorflow-background"
         title="Colorflow" aria-hidden="true" tabIndex={-1} sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer"
         style={{opacity:look.colorFlow/100}} src="https://colorflow-embed.b-cdn.net/embed.html#e=TmfVC4Oo" />}

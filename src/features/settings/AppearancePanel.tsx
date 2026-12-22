@@ -1,3 +1,4 @@
+import { SignalField } from "../SignalField";
 import { TiltCard, TiltCardItem } from "../../components/spectrumui/tilt-card";
 import {ArcPicker} from "../ArcPicker";
 import {GlideNav} from "../Glide";
@@ -5,7 +6,7 @@ import {Shortcut} from "./Shortcut";
 import { Metal, metalAvailable } from "../../components/ui/Metal";
 import { Orb } from "../../components/ui/Orb";
 import { launcherCommands } from "../index";
-import { colorsFor } from "../../core/colors";
+import { colorsFor, colorStyle } from "../../core/colors";
 import { Colors, Fonts, ColorField } from "./Personalize";
 import { TaskCheck } from "../../components/ui/Interactions";
 import { DownloadButton } from "../../components/ui/Actions";
@@ -19,7 +20,7 @@ import { choices, defaults, visibility, ranges, events, type Appearance } from "
 const labels = {
   cardDepth: "Profundidade", cardShadow: "Sombra", cardBorder: "Borda",
   homeLayout: "Acesso rápido", recentLayout: "Recentes", corners: "Cantos", rowCount: "Por fileira", cardWidth: "Colunas da grade", cardStyle: "Fundo",
-  metal: "Metal", metalBend: "Reação ao cursor", orb: "Estilo", indicator: "Indicador", beamSize: "Estilo", beamColor: "Paleta", beamTheme: "Contraste",
+  signal: "Signal Field", signalScope:"Exibir em", signalPosition:"Posição nas abas", metal: "Metal", metalBend: "Reação ao cursor", orb: "Estilo", indicator: "Indicador", beamSize: "Estilo", beamColor: "Paleta", beamTheme: "Contraste",
   theme: "Tema", font: "Fonte", weight: "Peso", size: "Tamanho", density: "Espaçamento",
   texture: "Textura", motion: "Movimento", shadow: "Sombra", border: "Borda", fit: "Imagem"
 };
@@ -209,6 +210,19 @@ export function AppearancePanel({ local,setLocal,apps,value, update, sounds, set
         {value.border!=="none" && value.border!=="beam" && <>{slider("edgePower","Brilho da borda")}{lightColor("edgeColor")}</>}
         {["pulse", "orbit"].includes(value.border) && (value.motion === "off"
           ? <p>Ative o movimento em Geral para animar a borda.</p> : slider("speed", "Duração do ciclo"))}
+        {choice("signal")}
+        {value.signal !== "off" && <>
+          <div className="signal-preview" aria-label="Prévia do Signal Field">
+            <SignalField speed={value.signalSpeed} animate={animate} mode={value.signal} accent={colorStyle(value)["--app-accent"]} />
+          </div>
+          {choice("signalScope")}
+          {slider("signalPower","Intensidade geral")}
+          {slider("signalSpeed","Velocidade")}
+          {value.signalScope==="all" && <>
+            {choice("signalPosition")}
+            {slider("signalTabs","Intensidade relativa nas abas")}
+          </>}
+        </>}
         {slider("colorFlow", "Colorflow")}
         {value.colorFlow > 0 && <small>{animate ? "Fundo online · ajuste para 0% para desligar." : "Colorflow pausado com movimento reduzido ou desativado."}</small>}
         {choice("texture")}

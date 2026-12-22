@@ -2,13 +2,15 @@
 
 Central de comandos para Windows x64 criada pela DS Creative. Pressione **Alt + Espaço** para localizar um aplicativo, abrir uma pasta, consultar um documento ou guardar uma ideia sem sair do teclado.
 
-[**Baixar AsterCast 0.1.19 para Windows**](https://github.com/Diogogg27/AsterCast/releases/download/v0.1.19/AsterCast-Setup-0.1.19.exe) · [Última versão e SHA-256](https://github.com/Diogogg27/AsterCast/releases/latest) · [Relatar problema](https://github.com/Diogogg27/AsterCast/issues)
+[**Baixar AsterCast 0.1.21 para Windows**](https://github.com/Diogogg27/AsterCast/releases/download/v0.1.21/AsterCast-Setup-0.1.21.exe) · [Última versão e SHA-256](https://github.com/Diogogg27/AsterCast/releases/latest) · [Relatar problema](https://github.com/Diogogg27/AsterCast/issues)
 
 ![Tela inicial com busca, previsão e manchetes](docs/inicio.png)
 
+**Signal Field** adiciona uma onda de luz à tela inicial e a todas as abas por padrão. Em **Configurações → Efeitos**, escolha Aurora, Minha cor ou Fósforo, ajuste a velocidade e a intensidade ou desligue o efeito. Nas abas, você pode escolher entre rodapé, cabeçalho e centro e reduzir a intensidade em relação à tela inicial. Para limitar o efeito à busca inicial, selecione **Só início**. Com movimento reduzido, a onda fica estática.
+
 ## Primeiros passos
 
-1. Baixe o instalador x64 e o arquivo SHA256SUMS.txt na página da versão. No PowerShell, execute `Get-FileHash .\AsterCast-Setup-0.1.19.exe` e compare o resultado. O instalador beta não tem assinatura digital.
+1. Baixe o instalador x64 e o arquivo SHA256SUMS.txt na página da versão. No PowerShell, execute `Get-FileHash .\AsterCast-Setup-0.1.21.exe` e compare o resultado. O instalador beta não tem assinatura digital.
 2. Instale para seu usuário e abra pelo menu Iniciar. Clique no ícone da bandeja se a janela estiver oculta. Alt + Espaço traz a janela para frente e foca a busca. Se outro app ocupar o atalho, confira na bandeja se Ctrl + Shift + Espaço está disponível enquanto o AsterCast tenta recuperar a combinação original.
 3. Digite o nome da ferramenta. Use ↑ e ↓ para navegar, Enter para executar e Esc para voltar. Use o ícone de pasta para pesquisar arquivos no computador ou Ctrl + K para listar comandos.
 4. O histórico da área de transferência começa desligado. Para ativá-lo, abra o menu do ícone da bandeja. Ele guarda até 50 textos, inclusive informações sensíveis que você copiar. Desligar a captura preserva registros anteriores. Exclua-os no histórico quando necessário.
@@ -77,4 +79,4 @@ Depois do build, use `.\node_modules\.bin\electron.cmd tests/command-search.cjs`
 
 Versão beta. Envie relatos com a versão do aplicativo, versão do Windows e passos para reproduzir. Remova dados pessoais, chaves, caminhos privados e conteúdo de documentos antes de anexar capturas.
 
-AsterCast e sua identidade visual pertencem aos respectivos titulares. A publicação do código não concede licença adicional de redistribuição. Consulte [avisos de terceiros](THIRD_PARTY_NOTICES.txt) para dependências e créditos.
+AsterCast e sua identidade visual pertencem aos respectivos titulares. A publicação do código não concede licença adicional de redistribuição. Consulte [avisos de terceiros](THIRD_PARTY_NOTICES.txt) para dependências e créditos. Veja também as licenças de [Inter](public/licenses/Inter.txt) e [Three.js](public/licenses/Three.txt).
